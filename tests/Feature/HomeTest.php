@@ -1,5 +1,5 @@
 <?php
 
-it('responde correctamente en la página de inicio', function () {
+it('responds successfully on the home page', function () {
     $this->get('/')->assertOk();
 });

@@ -1,18 +1,18 @@
 <?php
 
-it('se llama LupaWay', function () {
+it('is named LupaWay', function () {
     expect(config('app.name'))->toBe('LupaWay');
 });
 
-it('usa español como idioma y mantiene inglés como respaldo', function () {
+it('uses Spanish as the language with English as fallback', function () {
     expect(config('app.locale'))->toBe('es')
         ->and(config('app.fallback_locale'))->toBe('en');
 });
 
-it('genera datos de prueba con formato chileno', function () {
+it('generates test data with Chilean formats', function () {
     expect(config('app.faker_locale'))->toBe('es_CL');
 });
 
-it('guarda las fechas en UTC para evitar problemas con el horario de verano', function () {
+it('stores dates in UTC to avoid daylight saving problems', function () {
     expect(config('app.timezone'))->toBe('UTC');
 });
