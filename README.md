@@ -25,10 +25,22 @@ cp .env.example .env
 
 The app runs at http://localhost.
 
+## Always run commands through Sail
+
+The database host in `.env` is `pgsql`, a name that only exists **inside Docker**. Commands run directly on your machine cannot reach it and fail with `could not translate host name "pgsql"`. Prefix them with `./vendor/bin/sail`:
+
+| Do not run | Run instead |
+|---|---|
+| `php artisan serve` | open http://localhost (already served by Sail) |
+| `php artisan migrate` | `./vendor/bin/sail artisan migrate` |
+| `./vendor/bin/pest` | `./vendor/bin/sail test` |
+
+Composer and npm are the exception: they do not need the database, so they can run on your machine.
+
 ## Running the tests
 
 ```bash
-./vendor/bin/sail artisan test
+./vendor/bin/sail test
 ```
 
 Tests run against a separate `testing` PostgreSQL database, so your development data is never touched. SQLite is not an option: the tests need PostGIS.
