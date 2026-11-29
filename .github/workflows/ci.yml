@@ -81,7 +81,7 @@ jobs:
           node-version: '24'
 
       - name: Audit PHP dependencies
-        run: composer audit
+        run: composer audit --locked
 
       - name: Audit JavaScript dependencies
         run: npm audit
