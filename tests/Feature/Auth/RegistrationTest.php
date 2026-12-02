@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Pretend to be the Have I Been Pwned range API so tests never reach the network.
@@ -144,3 +146,14 @@ it('ignores a role sent by hand and always registers the person as a user', func
     'admin' => 'admin',
     'moderator' => 'moderator',
 ]);
+
+it('sends a verification email after registering and leaves the email unverified', function () {
+    Notification::fake();
+
+    register()->assertRedirect(config('fortify.home'));
+
+    $user = User::firstWhere('email', 'ana@example.com');
+
+    Notification::assertSentTo($user, VerifyEmail::class);
+    expect($user->email_verified_at)->toBeNull();
+});
