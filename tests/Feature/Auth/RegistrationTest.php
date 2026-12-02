@@ -131,3 +131,16 @@ it('waits at most three seconds for the breach service', function () {
 
     expect($timeout)->toBe(3);
 });
+
+it('ignores a role sent by hand and always registers the person as a user', function (string $role) {
+    register(['role' => $role])->assertRedirect(config('fortify.home'));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'ana@example.com',
+        'role' => 'user',
+    ]);
+    $this->assertDatabaseMissing('users', ['role' => $role]);
+})->with([
+    'admin' => 'admin',
+    'moderator' => 'moderator',
+]);
