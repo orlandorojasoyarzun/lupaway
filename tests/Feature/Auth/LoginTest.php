@@ -75,3 +75,52 @@ it('shows the same error for a wrong password and for an unknown email', functio
     expect($wrongPassword)->not->toBeEmpty()
         ->and($unknownEmail)->toBe($wrongPassword);
 });
+
+function failLogin(string $email, int $times): void
+{
+    foreach (range(1, $times) as $_) {
+        test()->post('/login', ['email' => $email, 'password' => 'not-the-right-password']);
+    }
+}
+
+it('blocks the login temporarily after five failed attempts', function () {
+    User::factory()->create(['email' => 'ana@example.com']);
+
+    failLogin('ana@example.com', 5);
+
+    $this->post('/login', ['email' => 'ana@example.com', 'password' => 'not-the-right-password'])
+        ->assertTooManyRequests();
+});
+
+it('keeps a blocked person out even with the correct password', function () {
+    User::factory()->create(['email' => 'ana@example.com']);
+
+    failLogin('ana@example.com', 5);
+
+    $this->post('/login', ['email' => 'ana@example.com', 'password' => 'password'])
+        ->assertTooManyRequests();
+
+    $this->assertGuest();
+});
+
+it('lets the person in again once the block expires', function () {
+    User::factory()->create(['email' => 'ana@example.com']);
+
+    failLogin('ana@example.com', 5);
+    $this->travel(61)->seconds();
+
+    $this->post('/login', ['email' => 'ana@example.com', 'password' => 'password']);
+
+    $this->assertAuthenticated();
+});
+
+it('does not block other people because of someone else failed attempts', function () {
+    User::factory()->create(['email' => 'ana@example.com']);
+    $other = User::factory()->create(['email' => 'luis@example.com']);
+
+    failLogin('ana@example.com', 5);
+
+    $this->post('/login', ['email' => 'luis@example.com', 'password' => 'password']);
+
+    $this->assertAuthenticatedAs($other);
+});
