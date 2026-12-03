@@ -7,11 +7,39 @@ use App\Enums\PlaceType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 // status is not listed: only moderation changes it, never a form.
 #[Fillable(['name', 'description', 'type'])]
 class Place extends Model
 {
+    protected static function booted(): void
+    {
+        // The slug is set once, on creation, so shared links survive a rename.
+        static::creating(function (Place $place) {
+            $place->slug = static::uniqueSlug($place->name);
+        });
+    }
+
+    // Counting existing slugs is enough for now; if two places with the same name
+    // are created at the very same moment, the unique index rejects the second one.
+    private static function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'place';
+        $slug = $base;
+
+        for ($suffix = 2; static::where('slug', $slug)->exists(); $suffix++) {
+            $slug = "{$base}-{$suffix}";
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     /**
      * @return array<string, string>
      */
