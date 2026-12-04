@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
 // status is not listed: only moderation changes it, never a form.
-#[Fillable(['name', 'description', 'type'])]
+#[Fillable(['name', 'description', 'type', 'latitude', 'longitude'])]
 class Place extends Model
 {
     protected static function booted(): void
@@ -48,6 +48,8 @@ class Place extends Model
     {
         return [
             'type' => PlaceType::class,
+            'latitude' => 'float',
+            'longitude' => 'float',
             'status' => PlaceStatus::class,
         ];
     }

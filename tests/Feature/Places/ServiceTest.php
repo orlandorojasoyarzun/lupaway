@@ -11,6 +11,8 @@ function aPlace(string $name = 'Los Coihues'): Place
         'name' => $name,
         'description' => 'Flat gravel pitches next to the river.',
         'type' => 'motorhome_park',
+        'latitude' => -39.2819,
+        'longitude' => -71.9755,
     ]);
 }
 

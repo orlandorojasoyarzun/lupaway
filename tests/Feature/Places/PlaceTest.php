@@ -14,6 +14,8 @@ it('creates a place that starts pending review', function () {
         'name' => 'Parque Los Coihues',
         'description' => 'Flat gravel pitches next to the river.',
         'type' => 'motorhome_park',
+        'latitude' => -39.2819,
+        'longitude' => -71.9755,
     ]);
 
     $place = Place::find($place->id);
@@ -32,6 +34,8 @@ describe('mass assignment', function () {
             'name' => 'Parque Los Coihues',
             'description' => 'Flat gravel pitches next to the river.',
             'type' => 'motorhome_park',
+            'latitude' => -39.2819,
+            'longitude' => -71.9755,
             ...$extra,
         ];
     }
