@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\PlaceStatus;
 use App\Enums\PlaceType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -52,6 +54,17 @@ class Place extends Model
             'longitude' => 'float',
             'status' => PlaceStatus::class,
         ];
+    }
+
+    /**
+     * What the public is allowed to see. Every public query must start from here.
+     *
+     * @param  Builder<Place>  $query
+     */
+    #[Scope]
+    protected function approved(Builder $query): void
+    {
+        $query->where('status', PlaceStatus::Approved);
     }
 
     /**
