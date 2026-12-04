@@ -68,6 +68,23 @@ class Place extends Model
     }
 
     /**
+     * Places within a radius of a point, nearest first, each with its `distance_m` in metres.
+     * The numbers travel as bindings, never glued into the SQL text.
+     *
+     * @param  Builder<Place>  $query
+     */
+    #[Scope]
+    protected function near(Builder $query, float $latitude, float $longitude, float $radiusKm): void
+    {
+        $point = 'ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography';
+
+        $query->select('places.*')
+            ->selectRaw("ST_Distance(places.location, {$point}) as distance_m", [$longitude, $latitude])
+            ->whereRaw("ST_DWithin(places.location, {$point}, ?)", [$longitude, $latitude, $radiusKm * 1000])
+            ->orderBy('distance_m');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function owner(): BelongsTo
