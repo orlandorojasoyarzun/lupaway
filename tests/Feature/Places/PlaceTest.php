@@ -2,7 +2,10 @@
 
 use App\Models\Place;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 it('creates a place that starts pending review', function () {
     $owner = User::factory()->create();
@@ -106,5 +109,28 @@ describe('slug', function () {
         $place = Place::create(placeAttributes(['name' => 'Los Coihues']));
 
         expect($place->getRouteKeyName())->toBe('slug');
+    });
+});
+
+describe('type', function () {
+    it('accepts every type in the list', function (string $type) {
+        $place = Place::create(placeAttributes(['type' => $type]));
+
+        expect($place->fresh()->type->value)->toBe($type);
+    })->with(['motorhome_park', 'campsite', 'service_area', 'wild_spot']);
+
+    it('refuses a type that is not in the list', function () {
+        expect(fn () => Place::create(placeAttributes(['type' => 'spaceship'])))
+            ->toThrow(ValueError::class);
+
+        expect(Place::count())->toBe(0);
+    });
+
+    it('cannot be left out', function () {
+        // The savepoint keeps Postgres from aborting the whole test transaction.
+        expect(fn () => DB::transaction(fn () => Place::create(Arr::except(placeAttributes(), 'type'))))
+            ->toThrow(QueryException::class);
+
+        expect(Place::count())->toBe(0);
     });
 });
