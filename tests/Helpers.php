@@ -4,7 +4,10 @@ use App\Models\Place;
 
 // Shared by the place search tests, so each file can run on its own.
 
-function approvedPlaceAt(string $name, float $latitude, float $longitude): Place
+// Searching from the centre of Pucón, as latitude and longitude.
+const PUCON = [-39.2823, -71.9542];
+
+function placeWithStatusAt(string $status, string $name, float $latitude, float $longitude): Place
 {
     $place = Place::create([
         'name' => $name,
@@ -15,9 +18,14 @@ function approvedPlaceAt(string $name, float $latitude, float $longitude): Place
     ]);
 
     // status is not mass assignable, so tests set it the way moderation will.
-    $place->forceFill(['status' => 'approved'])->save();
+    $place->forceFill(['status' => $status])->save();
 
     return $place;
+}
+
+function approvedPlaceAt(string $name, float $latitude, float $longitude): Place
+{
+    return placeWithStatusAt('approved', $name, $latitude, $longitude);
 }
 
 // Real places of the south, at these straight-line distances from the centre of Pucón:

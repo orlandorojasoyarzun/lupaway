@@ -2,9 +2,6 @@
 
 use App\Models\Place;
 
-// Searching from the centre of Pucón (distances are listed in tests/Helpers.php).
-const PUCON = [-39.2823, -71.9542];
-
 // Independent of PostGIS, so the test does not just repeat what the database says.
 function straightLineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
 {
