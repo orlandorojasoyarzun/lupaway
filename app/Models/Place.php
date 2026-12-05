@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\PlaceStatus;
 use App\Enums\PlaceType;
+use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,6 +19,12 @@ use InvalidArgumentException;
 #[Fillable(['name', 'description', 'type', 'latitude', 'longitude'])]
 class Place extends Model
 {
+    /** @use HasFactory<PlaceFactory> */
+    use HasFactory;
+
+    // The database has the same default; this keeps a freshly created place coherent in memory.
+    protected $attributes = ['status' => 'pending'];
+
     protected static function booted(): void
     {
         // The slug is set once, on creation, so shared links survive a rename.
