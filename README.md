@@ -21,9 +21,12 @@ cp .env.example .env
 ./vendor/bin/sail up -d
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan db:seed
 ```
 
 The app runs at http://localhost.
+
+`db:seed` loads the catalog of services (water, electricity...). It is safe to run again on every deploy, and it never creates user accounts. To create an admin, run `./vendor/bin/sail artisan lupaway:create-admin`.
 
 ## Always run commands through Sail
 
