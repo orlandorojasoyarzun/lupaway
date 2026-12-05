@@ -6,6 +6,7 @@ use App\Enums\PlaceType;
 use App\Models\Place;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use InvalidArgumentException;
 
 /**
  * The only door for public place searches. It starts from the approved places and
@@ -14,8 +15,14 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class PlaceSearch
 {
+    public const MAX_RADIUS_KM = 200;
+
+    public const MAX_RESULTS = 200;
+
     /** @var Builder<Place> */
     private Builder $query;
+
+    private int $limit = self::MAX_RESULTS;
 
     private function __construct()
     {
@@ -29,7 +36,12 @@ final class PlaceSearch
 
     public function near(float $latitude, float $longitude, float $radiusKm): self
     {
-        $this->query->near($latitude, $longitude, $radiusKm);
+        if ($radiusKm <= 0) {
+            throw new InvalidArgumentException('The search radius must be more than zero.');
+        }
+
+        // "All of Chile" is not a search: a bigger radius is cut down to the maximum.
+        $this->query->near($latitude, $longitude, min($radiusKm, self::MAX_RADIUS_KM));
 
         return $this;
     }
@@ -72,10 +84,25 @@ final class PlaceSearch
     }
 
     /**
+     * Fewer results than the maximum, never more.
+     */
+    public function limit(int $limit): self
+    {
+        if ($limit < 1) {
+            throw new InvalidArgumentException('The limit must be at least one.');
+        }
+
+        $this->limit = min($limit, self::MAX_RESULTS);
+
+        return $this;
+    }
+
+    /**
      * @return Collection<int, Place>
      */
     public function get(): Collection
     {
-        return $this->query->get();
+        // The id breaks ties, so a search without distance is cut the same way every time.
+        return (clone $this->query)->orderBy('places.id')->limit($this->limit)->get();
     }
 }
