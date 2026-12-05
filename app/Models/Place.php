@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 // status is not listed: only moderation changes it, never a form.
 #[Fillable(['name', 'description', 'type', 'latitude', 'longitude'])]
@@ -82,6 +83,30 @@ class Place extends Model
             ->selectRaw("ST_Distance(places.location, {$point}) as distance_m", [$longitude, $latitude])
             ->whereRaw("ST_DWithin(places.location, {$point}, ?)", [$longitude, $latitude, $radiusKm * 1000])
             ->orderBy('distance_m');
+    }
+
+    /**
+     * Places inside the visible map window, edges included.
+     * Windows crossing the 180th meridian are not supported: nothing in Chile needs them.
+     *
+     * @param  Builder<Place>  $query
+     */
+    #[Scope]
+    protected function withinBounds(Builder $query, float $south, float $west, float $north, float $east): void
+    {
+        if ($south > $north || $west > $east) {
+            throw new InvalidArgumentException('The map window must have south <= north and west <= east.');
+        }
+
+        $query->whereBetween('places.latitude', [$south, $north])
+            ->whereBetween('places.longitude', [$west, $east]);
+
+        // The box test uses the spatial index; the comparisons above keep the edges exact.
+        // A window of 180 degrees or more cannot be drawn as a geographic polygon, and
+        // it would not benefit from the index anyway.
+        if ($north - $south < 180 && $east - $west < 180) {
+            $query->whereRaw('places.location && ST_MakeEnvelope(?, ?, ?, ?, 4326)::geography', [$west, $south, $east, $north]);
+        }
     }
 
     /**

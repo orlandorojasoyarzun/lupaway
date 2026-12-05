@@ -50,3 +50,5 @@ function something()
 {
     // ..
 }
+
+require_once __DIR__.'/Helpers.php';
