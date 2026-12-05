@@ -2,6 +2,7 @@
 
 namespace App\Search;
 
+use App\Enums\PlaceType;
 use App\Models\Place;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,6 +37,36 @@ final class PlaceSearch
     public function within(float $south, float $west, float $north, float $east): self
     {
         $this->query->withinBounds($south, $west, $north, $east);
+
+        return $this;
+    }
+
+    /**
+     * Places of any of the given types. A type that does not exist is an error,
+     * so a typo is not mistaken for "no results".
+     */
+    public function ofType(PlaceType|string ...$types): self
+    {
+        $values = array_map(
+            fn (PlaceType|string $type) => ($type instanceof PlaceType ? $type : PlaceType::from($type))->value,
+            $types,
+        );
+
+        if ($values !== []) {
+            $this->query->whereIn('places.type', $values);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Places that offer all the given services, each place returned once.
+     */
+    public function offering(string ...$serviceSlugs): self
+    {
+        foreach ($serviceSlugs as $slug) {
+            $this->query->whereHas('services', fn (Builder $services) => $services->where('services.slug', $slug));
+        }
 
         return $this;
     }
