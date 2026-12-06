@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetLocale
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        App::setLocale($this->languageFor($request));
+
+        return $next($request);
+    }
+
+    private function languageFor(Request $request): string
+    {
+        $supported = config('app.supported_locales');
+
+        // Weighs the browser's preferences (q=0.9) and falls back to the first supported language.
+        return $request->getPreferredLanguage($supported) ?? $supported[0];
+    }
+}
