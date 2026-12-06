@@ -46,7 +46,7 @@ function southernPlaces(): void
 function offering(Place $place, array $slugs): Place
 {
     foreach ($slugs as $slug) {
-        $service = Service::firstOrCreate(['slug' => $slug], ['name' => ucfirst($slug)]);
+        $service = Service::firstOrCreate(['slug' => $slug]);
         $place->services()->attach($service);
     }
 

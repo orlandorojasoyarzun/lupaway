@@ -16,15 +16,15 @@ function aPlace(string $name = 'Los Coihues'): Place
     ]);
 }
 
-function aService(string $slug = 'water', string $name = 'Fresh water'): Service
+function aService(string $slug = 'water'): Service
 {
-    return Service::create(['slug' => $slug, 'name' => $name]);
+    return Service::create(['slug' => $slug]);
 }
 
 it('lets a place offer several services', function () {
     $place = aPlace();
 
-    $place->services()->attach([aService('water')->id, aService('electricity', 'Electricity')->id]);
+    $place->services()->attach([aService('water')->id, aService('electricity')->id]);
 
     expect($place->fresh()->services->pluck('slug')->sort()->values()->all())
         ->toBe(['electricity', 'water']);
@@ -52,7 +52,7 @@ it('does not record the same service twice for one place', function () {
 it('identifies a service by a unique slug', function () {
     aService('water');
 
-    expect(fn () => DB::transaction(fn () => aService('water', 'Another name')))
+    expect(fn () => DB::transaction(fn () => aService('water')))
         ->toThrow(UniqueConstraintViolationException::class);
 });
 

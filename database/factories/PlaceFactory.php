@@ -8,7 +8,6 @@ use App\Models\Place;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Place>
@@ -107,7 +106,7 @@ class PlaceFactory extends Factory
     {
         return $this->afterCreating(function (Place $place) use ($serviceSlugs) {
             $ids = array_map(
-                fn (string $slug) => Service::firstOrCreate(['slug' => $slug], ['name' => Str::headline($slug)])->id,
+                fn (string $slug) => Service::firstOrCreate(['slug' => $slug])->id,
                 $serviceSlugs,
             );
 

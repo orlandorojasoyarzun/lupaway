@@ -25,12 +25,8 @@ describe('service catalog', function () {
         ]);
     });
 
-    it('names every service in Spanish and gives it a tidy slug', function () {
+    it('gives every service a tidy slug', function () {
         $this->seed(ServiceSeeder::class);
-
-        expect(Service::where('name', '')->count())->toBe(0)
-            ->and(Service::firstWhere('slug', 'water')->name)->toBe('Agua potable')
-            ->and(Service::firstWhere('slug', 'grey_water_disposal')->name)->toBe('Vaciado de aguas grises');
 
         foreach (Service::pluck('slug') as $slug) {
             expect($slug)->toMatch('/^[a-z]+(_[a-z]+)*$/');
@@ -53,17 +49,8 @@ describe('service catalog', function () {
         expect(Service::where('slug', 'wifi')->exists())->toBeTrue();
     });
 
-    it('does not overwrite a name that was changed on purpose', function () {
-        $this->seed(ServiceSeeder::class);
-        Service::firstWhere('slug', 'water')->update(['name' => 'Water tap']);
-
-        $this->seed(ServiceSeeder::class);
-
-        expect(Service::firstWhere('slug', 'water')->name)->toBe('Water tap');
-    });
-
     it('keeps services that were added by hand', function () {
-        Service::create(['slug' => 'jacuzzi', 'name' => 'Jacuzzi']);
+        Service::create(['slug' => 'jacuzzi']);
 
         $this->seed(ServiceSeeder::class);
 
