@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -25,6 +26,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function places(): HasMany
     {
         return $this->hasMany(Place::class);
+    }
+
+    /**
+     * The language of emails and notifications. Without a valid choice the current one is kept.
+     */
+    public function preferredLocale(): ?string
+    {
+        return in_array($this->locale, config('app.supported_locales'), true) ? $this->locale : null;
     }
 
     /**
