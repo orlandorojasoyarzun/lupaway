@@ -22,6 +22,13 @@ class SetLocale
     {
         $supported = config('app.supported_locales');
 
+        // A saved choice follows the person to every device, so it beats this device's cookie.
+        $saved = $request->user()?->locale;
+
+        if (in_array($saved, $supported, true)) {
+            return $saved;
+        }
+
         // The cookie comes from the client, so it only counts when it holds a language we offer.
         $chosen = $request->cookie(self::COOKIE);
 

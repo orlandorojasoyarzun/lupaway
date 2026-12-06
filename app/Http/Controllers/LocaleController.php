@@ -18,6 +18,8 @@ class LocaleController extends Controller
             'locale' => ['required', Rule::in(config('app.supported_locales'))],
         ]);
 
+        $request->user()?->forceFill(['locale' => $validated['locale']])->save();
+
         $cookie = Cookie::make(
             SetLocale::COOKIE,
             $validated['locale'],
