@@ -7,5 +7,8 @@ return [
     'register' => 'Crear cuenta',
     'language' => 'Idioma',
     'switch_language' => 'Cambiar a :language',
+    'theme' => 'Tema',
+    'light_mode' => 'Modo claro',
+    'dark_mode' => 'Modo oscuro',
     'log_out' => 'Salir',
 ];

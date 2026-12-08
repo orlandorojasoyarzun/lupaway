@@ -13,62 +13,99 @@
         @endif
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
+    <body class="flex min-h-screen flex-col bg-page text-content antialiased">
         <a href="#main-content"
-            class="sr-only rounded bg-brand-teal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+            class="sr-only rounded bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
         >
             {{ __('layout.skip_to_content') }}
         </a>
 
-        <header class="border-b border-brand-teal/15 bg-white">
-            {{-- Phone first: the logo and the language share the first row, the account links take the second one
-                 at full width. From the "sm" size up everything sits on a single row. --}}
+        <header class="border-b border-line bg-card">
+            {{-- Phone first: the logo and the two settings share the first row, the account links take the second
+                 one at full width. From the "sm" size up everything sits on a single row. --}}
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-4">
-                <a href="{{ url('/') }}" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal sm:mr-auto">
+                <a href="{{ url('/') }}" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:mr-auto">
+                    {{-- Two logos with the same drawing: the teal of the first one can not be seen on the dark theme.
+                         The stylesheet shows the one that suits the theme (see app.css). --}}
                     <img src="{{ asset('images/lupaway-logo-horizontal.svg') }}"
                         alt="{{ config('app.name') }}"
-                        width="119"
-                        height="40"
-                        class="h-10 w-auto"
+                        width="107"
+                        height="36"
+                        class="logo-on-light h-9 w-auto min-[360px]:h-11 sm:h-12"
+                    >
+                    <img src="{{ asset('images/lupaway-logo-horizontal-dark.svg') }}"
+                        alt="{{ config('app.name') }}"
+                        width="107"
+                        height="36"
+                        class="logo-on-dark h-9 w-auto min-[360px]:h-11 sm:h-12"
                     >
                 </a>
 
-                <form method="POST" action="{{ route('locale.update') }}">
-                    @csrf
-                    {{-- Small and neutral on purpose: it is a setting, not an action, so it must not look like the
-                         log in and sign up buttons next to it. Only the code is shown; the full name is announced. --}}
-                    <div role="group" aria-label="{{ __('layout.language') }}" class="flex rounded-full bg-stone-100 p-0.5 text-xs font-semibold">
-                        @foreach (config('app.supported_locales') as $code)
-                            @php($name = config('app.locale_names.'.$code, strtoupper($code)))
-                            @if ($code === app()->getLocale())
-                                <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-current="true" aria-label="{{ $name }}"
-                                    class="min-h-9 min-w-10 rounded-full bg-white px-3 text-brand-teal shadow-sm ring-1 ring-brand-teal/20 focus-visible:outline-2 focus-visible:outline-brand-teal">
-                                    {{ strtoupper($code) }}
-                                </button>
-                            @else
-                                <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-label="{{ __('layout.switch_language', ['language' => $name]) }}"
-                                    class="min-h-9 min-w-10 rounded-full px-3 text-stone-600 hover:text-brand-teal focus-visible:outline-2 focus-visible:outline-brand-teal">
-                                    {{ strtoupper($code) }}
-                                </button>
-                            @endif
-                        @endforeach
-                    </div>
-                </form>
+                <div class="flex items-center gap-2">
+                    <form method="POST" action="{{ route('locale.update') }}">
+                        @csrf
+                        {{-- Small and neutral on purpose: these are settings, not actions, so they must not look like the
+                             log in and sign up buttons. Only the code is shown; the full name is announced. --}}
+                        <div role="group" aria-label="{{ __('layout.language') }}" class="flex rounded-full bg-line/50 p-0.5 text-xs font-semibold">
+                            @foreach (config('app.supported_locales') as $code)
+                                @php($name = config('app.locale_names.'.$code, strtoupper($code)))
+                                @if ($code === app()->getLocale())
+                                    <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-current="true" aria-label="{{ $name }}"
+                                        class="h-9 w-9 rounded-full bg-card px-2 text-accent shadow-sm ring-1 ring-accent/25 focus-visible:outline-2 focus-visible:outline-accent">
+                                        {{ strtoupper($code) }}
+                                    </button>
+                                @else
+                                    <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-label="{{ __('layout.switch_language', ['language' => $name]) }}"
+                                        class="h-9 w-9 rounded-full px-2 text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+                                        {{ strtoupper($code) }}
+                                    </button>
+                                @endif
+                            @endforeach
+                        </div>
+                    </form>
 
+                    <form method="POST" action="{{ route('theme.update') }}">
+                        @csrf
+                        {{-- One button for each theme, so nobody has to know which one is on. The icons are drawn here,
+                             so nothing is downloaded. The one in use is marked by the server when it was chosen and by the
+                             stylesheet when it was not (see app.css). --}}
+                        <div role="group" aria-label="{{ __('layout.theme') }}" class="flex rounded-full bg-line/50 p-0.5">
+                            <button type="submit" name="theme" value="light" data-theme-option="light" aria-label="{{ __('layout.light_mode') }}"
+                                @if ($theme === \App\Enums\Theme::Light) aria-current="true" @endif
+                                class="grid h-9 w-9 place-items-center rounded-full text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                                </svg>
+                            </button>
+                            <button type="submit" name="theme" value="dark" data-theme-option="dark" aria-label="{{ __('layout.dark_mode') }}"
+                                @if ($theme === \App\Enums\Theme::Dark) aria-current="true" @endif
+                                class="grid h-9 w-9 place-items-center rounded-full text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                {{-- From the "sm" size up the account buttons have a fixed width that fits the longest text of the languages
+                     we have, so the settings next to them do not move when the language changes. On a phone the two
+                     buttons share the row in equal parts, which is stable by itself. --}}
                 <nav aria-label="{{ __('layout.main_navigation') }}" class="flex w-full items-center gap-3 text-sm font-medium sm:w-auto">
                     @auth
-                        <span class="min-w-0 flex-1 truncate text-stone-700 sm:flex-none">{{ auth()->user()->name }}</span>
+                        <span class="min-w-0 flex-1 truncate text-content-muted sm:flex-none">{{ auth()->user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="min-h-11 whitespace-nowrap rounded px-3 text-brand-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-teal">
+                            <button type="submit" class="min-h-11 whitespace-nowrap rounded px-3 sm:w-24 text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">
                                 {{ __('layout.log_out') }}
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded border border-brand-teal px-3 text-brand-teal hover:bg-brand-teal/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal sm:flex-none">
+                        <a href="{{ route('login') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded border border-accent px-3 text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-24 sm:flex-none">
                             {{ __('layout.log_in') }}
                         </a>
-                        <a href="{{ route('register') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded bg-brand-teal px-4 text-white hover:bg-brand-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal sm:flex-none">
+                        <a href="{{ route('register') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded bg-accent px-4 text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-36 sm:flex-none">
                             {{ __('layout.register') }}
                         </a>
                     @endauth
@@ -80,8 +117,8 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-brand-teal/15 bg-white">
-            <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-stone-600">
+        <footer class="border-t border-line bg-card">
+            <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-content-muted">
                 {{ config('app.name') }} &middot; {{ now()->year }}
             </div>
         </footer>

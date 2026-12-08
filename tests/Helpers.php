@@ -52,3 +52,84 @@ function offering(Place $place, array $slugs): Place
 
     return $place;
 }
+
+// ---- The stylesheet and the palette of the application, read by the tests of the theme and the layout ----
+
+function stylesheet(): string
+{
+    // Quotes in selectors are written one way, so the tests do not depend on how they were typed.
+    return str_replace('"', "'", file_get_contents(resource_path('css/app.css')));
+}
+
+/**
+ * What is between the braces that follow the first appearance of $opening, with nested braces kept.
+ */
+function cssBlock(string $css, string $opening): string
+{
+    $start = strpos($css, $opening);
+
+    if ($start === false) {
+        return '';
+    }
+
+    $open = strpos($css, '{', $start);
+    $depth = 0;
+
+    for ($i = $open; $i < strlen($css); $i++) {
+        $depth += match ($css[$i]) {
+            '{' => 1,
+            '}' => -1,
+            default => 0,
+        };
+
+        if ($depth === 0) {
+            return substr($css, $open + 1, $i - $open - 1);
+        }
+    }
+
+    return '';
+}
+
+/**
+ * @return array<string, string> variable name (without the dashes) => value
+ */
+function cssVariables(string $block): array
+{
+    preg_match_all('/--([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/', $block, $found);
+
+    return array_combine($found[1], array_map('strtolower', $found[2]));
+}
+
+function lightPalette(): array
+{
+    return cssVariables(cssBlock(stylesheet(), "\n:root {"));
+}
+
+function darkPalette(): array
+{
+    return cssVariables(cssBlock(stylesheet(), ":root[data-theme='dark'] {"));
+}
+
+function systemDarkPalette(): array
+{
+    $media = cssBlock(stylesheet(), '@media (prefers-color-scheme: dark)');
+
+    return cssVariables(cssBlock($media, ":root:not([data-theme='light']) {"));
+}
+
+function luminance(string $hex): float
+{
+    [$r, $g, $b] = array_map(
+        fn ($channel) => ($c = hexdec($channel) / 255) <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
+        str_split(ltrim($hex, '#'), 2),
+    );
+
+    return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+function contrast(string $a, string $b): float
+{
+    [$lighter, $darker] = [max(luminance($a), luminance($b)), min(luminance($a), luminance($b))];
+
+    return ($lighter + 0.05) / ($darker + 0.05);
+}

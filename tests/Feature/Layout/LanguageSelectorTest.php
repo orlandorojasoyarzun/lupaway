@@ -161,3 +161,54 @@ describe('choosing a language with it', function () {
             ->and(languageButtons($after)['en'])->toContain('aria-current="true"');
     });
 });
+
+describe('stability when the language changes', function () {
+    /**
+     * The class attribute of the link or button of the account area that leads to $needle, in a language.
+     */
+    function accountControlClasses(string $locale, string $needle, bool $loggedIn = false): ?string
+    {
+        if ($loggedIn) {
+            test()->actingAs(User::factory()->create(['name' => 'Ana']));
+        }
+
+        App::setLocale($locale);
+        $html = Blade::render('<x-layouts.app><p>x</p></x-layouts.app>');
+
+        preg_match('#<nav\b.*?</nav>#s', $html, $nav);
+        preg_match('#<(?:a|button)\b[^>]*'.preg_quote($needle, '#').'[^>]*\bclass="([^"]*)"#s', $nav[0] ?? '', $found);
+
+        return $found[1] ?? null;
+    }
+
+    it('gives the log in and sign up buttons the same fixed width in every language, so the settings next to them do not move', function (string $needle) {
+        $spanish = accountControlClasses('es', 'href="'.route($needle).'"');
+        $english = accountControlClasses('en', 'href="'.route($needle).'"');
+
+        expect($spanish)->not->toBeNull()
+            ->and($spanish)->toBe($english)
+            ->and($spanish)->toMatch('#\bsm:w-\d+\b#');
+    })->with([
+        'log in' => ['login'],
+        'sign up' => ['register'],
+    ]);
+
+    it('gives the log out button the same fixed width in every language', function () {
+        $spanish = accountControlClasses('es', 'type="submit"', loggedIn: true);
+        $english = accountControlClasses('en', 'type="submit"', loggedIn: true);
+
+        expect($spanish)->not->toBeNull()
+            ->and($spanish)->toBe($english)
+            ->and($spanish)->toMatch('#\bsm:w-\d+\b#');
+    });
+
+    it('gives each language button a fixed width, so the one that is active can not make the pill change size', function () {
+        $buttons = languageButtons(selectorPage('es'));
+
+        foreach ($buttons as $attributes) {
+            preg_match('#class="([^"]*)"#', $attributes, $class);
+
+            expect($class[1])->toMatch('#(?<![\w:-])w-\d+\b#');
+        }
+    });
+});

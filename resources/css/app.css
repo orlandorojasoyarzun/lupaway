@@ -7,9 +7,124 @@
     /* The system font: nothing to download, and nobody else learns who visits. */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
 
-    /* The palette of the LupaWay logo. */
-    --color-brand-teal: #014547;
-    --color-brand-lime: #b2dd2a;
-    --color-brand-amber: #feb206;
+/*
+ * The colours have names that say what they are for, so the templates never say "white" or "teal":
+ *
+ *   page           the background of the page
+ *   card           the surface of the header, the footer and the cards
+ *   content        the text
+ *   content-muted  the secondary text
+ *   accent         links, outlines and the colour of the brand; it is the teal of the logo in the light theme
+ *                  and its lime in the dark one, where lime reads far better than teal
+ *   on-accent      the text on a surface of the accent colour
+ *   line           borders and dividers
+ *   highlight      the amber of the logo: for a background or a line, never for words (too light on the page)
+ *
+ * tests/Feature/Theme/PaletteTest.php keeps every text and background pair above 4.5 to 1 (WCAG AA).
+ */
+@theme inline {
+    --color-page: var(--page);
+    --color-card: var(--card);
+    --color-content: var(--content);
+    --color-content-muted: var(--content-muted);
+    --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
+    --color-line: var(--line);
+    --color-highlight: var(--highlight);
+}
+
+/* The light theme is the base. */
+:root {
+    color-scheme: light;
+    --page: #fafaf9;
+    --card: #ffffff;
+    --content: #1c1917;
+    --content-muted: #57534e;
+    --accent: #014547;
+    --on-accent: #ffffff;
+    --line: #d6dedd;
+    --highlight: #feb206;
+}
+
+/* The dark theme, when it was chosen on purpose... */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #0b1d1e;
+    --card: #12302f;
+    --content: #e7f0ef;
+    --content-muted: #a7bdbb;
+    --accent: #b2dd2a;
+    --on-accent: #0b1d1e;
+    --line: #2d4a49;
+    --highlight: #feb206;
+}
+
+/* ...and also when nothing was chosen and the phone or the browser asks for it, unless light was chosen. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
+        --page: #0b1d1e;
+        --card: #12302f;
+        --content: #e7f0ef;
+        --content-muted: #a7bdbb;
+        --accent: #b2dd2a;
+        --on-accent: #0b1d1e;
+        --line: #2d4a49;
+        --highlight: #feb206;
+    }
+}
+
+/*
+ * The theme buttons mark the theme in use. When it was chosen the server says so, and when it was not,
+ * only the browser knows what the phone uses, so the stylesheet decides, with no JavaScript.
+ */
+:root[data-theme='light'] [data-theme-option='light'],
+:root[data-theme='dark'] [data-theme-option='dark'],
+:root:not([data-theme]) [data-theme-option='light'] {
+    background-color: var(--card);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) [data-theme-option='light'] {
+        background-color: transparent;
+        color: var(--content-muted);
+        box-shadow: none;
+    }
+
+    :root:not([data-theme]) [data-theme-option='dark'] {
+        background-color: var(--card);
+        color: var(--accent);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+}
+
+/*
+ * The logo has two versions with the same drawing, because its teal can not be seen on the dark theme.
+ * Only one is shown, by the same rules as the colours: the theme chosen, or the one the phone asks for.
+ * A hidden image is left out of what a screen reader reads, so the name is read once.
+ */
+.logo-on-dark {
+    display: none;
+}
+
+:root[data-theme='dark'] .logo-on-light {
+    display: none;
+}
+
+:root[data-theme='dark'] .logo-on-dark {
+    display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .logo-on-light {
+        display: none;
+    }
+
+    :root:not([data-theme]) .logo-on-dark {
+        display: inline;
+    }
 }
