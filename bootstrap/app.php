@@ -17,8 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
         ]);
 
-        // " en " must be refused, not quietly turned into "en".
-        $middleware->trimStrings(except: ['locale']);
+        // " en " and " dark " must be refused, not quietly turned into "en" and "dark".
+        $middleware->trimStrings(except: ['locale', 'theme']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
