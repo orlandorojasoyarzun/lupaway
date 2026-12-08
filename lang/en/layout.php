@@ -11,4 +11,5 @@ return [
     'light_mode' => 'Light mode',
     'dark_mode' => 'Dark mode',
     'log_out' => 'Log out',
+    'description' => 'A collaborative directory of places for motorhome, camper and van travellers in southern Chile.',
 ];

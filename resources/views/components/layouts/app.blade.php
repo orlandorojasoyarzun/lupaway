@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'description' => null])
 <!DOCTYPE html>
 @php($theme = \App\Enums\Theme::current())
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"@if ($theme) data-theme="{{ $theme->value }}"@endif>
@@ -7,6 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>{{ $title ? $title.' | ' : '' }}{{ config('app.name') }}</title>
+        <meta name="description" content="{{ $description ?: __('layout.description') }}">
 
         {{-- With a chosen theme the bar follows it; without one the phone decides, so each setting gets its colour. --}}
         @if ($theme)
