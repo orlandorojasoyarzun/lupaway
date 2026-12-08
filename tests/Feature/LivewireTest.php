@@ -45,8 +45,18 @@ describe('installation', function () {
 
         preg_match_all('/<(?:script|link|img|iframe|source)\b[^>]*\b(?:src|href)="(https?:\/\/[^"]+)"/i', $html, $found);
 
-        // The application's own address is not "another website".
-        $others = array_values(array_filter($found[1], fn ($url) => ! str_starts_with($url, url('/'))));
+        // The application's own address is not "another website", and neither is the development server
+        // of Vite on this same machine, which announces itself in public/hot while it runs.
+        $own = [url('/')];
+
+        if (file_exists(public_path('hot'))) {
+            $own[] = trim(file_get_contents(public_path('hot')));
+        }
+
+        $others = array_values(array_filter(
+            $found[1],
+            fn ($url) => collect($own)->doesntContain(fn ($prefix) => str_starts_with($url, $prefix)),
+        ));
 
         expect($others)->toBe([]);
     });

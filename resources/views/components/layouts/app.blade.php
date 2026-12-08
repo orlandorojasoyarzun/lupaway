@@ -20,30 +20,54 @@
         </a>
 
         <header class="border-b border-brand-teal/15 bg-white">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                <a href="{{ url('/') }}" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal">
+            {{-- Phone first: the logo and the language share the first row, the account links take the second one
+                 at full width. From the "sm" size up everything sits on a single row. --}}
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-4">
+                <a href="{{ url('/') }}" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal sm:mr-auto">
                     <img src="{{ asset('images/lupaway-logo-horizontal.svg') }}"
                         alt="{{ config('app.name') }}"
-                        width="148"
-                        height="50"
-                        class="h-[50px] w-auto"
+                        width="119"
+                        height="40"
+                        class="h-10 w-auto"
                     >
                 </a>
 
-                <nav aria-label="{{ __('layout.main_navigation') }}" class="flex items-center gap-4 text-sm font-medium">
+                <form method="POST" action="{{ route('locale.update') }}">
+                    @csrf
+                    {{-- Small and neutral on purpose: it is a setting, not an action, so it must not look like the
+                         log in and sign up buttons next to it. Only the code is shown; the full name is announced. --}}
+                    <div role="group" aria-label="{{ __('layout.language') }}" class="flex rounded-full bg-stone-100 p-0.5 text-xs font-semibold">
+                        @foreach (config('app.supported_locales') as $code)
+                            @php($name = config('app.locale_names.'.$code, strtoupper($code)))
+                            @if ($code === app()->getLocale())
+                                <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-current="true" aria-label="{{ $name }}"
+                                    class="min-h-9 min-w-10 rounded-full bg-white px-3 text-brand-teal shadow-sm ring-1 ring-brand-teal/20 focus-visible:outline-2 focus-visible:outline-brand-teal">
+                                    {{ strtoupper($code) }}
+                                </button>
+                            @else
+                                <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" aria-label="{{ __('layout.switch_language', ['language' => $name]) }}"
+                                    class="min-h-9 min-w-10 rounded-full px-3 text-stone-600 hover:text-brand-teal focus-visible:outline-2 focus-visible:outline-brand-teal">
+                                    {{ strtoupper($code) }}
+                                </button>
+                            @endif
+                        @endforeach
+                    </div>
+                </form>
+
+                <nav aria-label="{{ __('layout.main_navigation') }}" class="flex w-full items-center gap-3 text-sm font-medium sm:w-auto">
                     @auth
-                        <span class="text-stone-700">{{ auth()->user()->name }}</span>
+                        <span class="min-w-0 flex-1 truncate text-stone-700 sm:flex-none">{{ auth()->user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="rounded px-3 py-2 text-brand-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-teal">
+                            <button type="submit" class="min-h-11 whitespace-nowrap rounded px-3 text-brand-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-teal">
                                 {{ __('layout.log_out') }}
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="rounded px-3 py-2 text-brand-teal underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-teal">
+                        <a href="{{ route('login') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded border border-brand-teal px-3 text-brand-teal hover:bg-brand-teal/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal sm:flex-none">
                             {{ __('layout.log_in') }}
                         </a>
-                        <a href="{{ route('register') }}" class="rounded bg-brand-teal px-4 py-2 text-white hover:bg-brand-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal">
+                        <a href="{{ route('register') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded bg-brand-teal px-4 text-white hover:bg-brand-teal/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal sm:flex-none">
                             {{ __('layout.register') }}
                         </a>
                     @endauth

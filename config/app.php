@@ -85,6 +85,13 @@ return [
     // The languages the app is translated into. The first one is the default.
     'supported_locales' => ['es', 'en'],
 
+    // Each language written in itself, as the language selector shows it: someone who does not read the
+    // current language must still be able to find theirs.
+    'locale_names' => [
+        'es' => 'Español',
+        'en' => 'English',
+    ],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*
