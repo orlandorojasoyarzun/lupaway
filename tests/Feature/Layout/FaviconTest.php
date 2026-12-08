@@ -43,8 +43,23 @@ describe('the icon files', function () {
         expect([$width, $height, $type])->toBe([180, 180, IMAGETYPE_PNG]);
     });
 
-    it('keeps the classic favicon.ico for the clients that look for it by themselves', function () {
-        expect(file_exists(public_path('favicon.ico')))->toBeTrue();
+    it('keeps the classic favicon.ico for the clients that look for it by themselves, and it is a real icon', function () {
+        $file = public_path('favicon.ico');
+
+        expect(file_exists($file))->toBeTrue();
+
+        $header = unpack('vreserved/vtype/vcount', substr(file_get_contents($file), 0, 6));
+
+        // Laravel brings an empty file, which exists but shows nothing.
+        expect($header)->toBe(['reserved' => 0, 'type' => 1, 'count' => 3]);
+
+        $sizes = [];
+        for ($i = 0; $i < $header['count']; $i++) {
+            $entry = unpack('Cwidth/Cheight', substr(file_get_contents($file), 6 + $i * 16, 2));
+            $sizes[] = $entry['width'];
+        }
+
+        expect($sizes)->toContain(32);
     });
 });
 

@@ -24,4 +24,16 @@ enum Theme: string
 
         return $saved ?? self::tryFrom((string) Request::cookie(self::COOKIE));
     }
+
+    /**
+     * The colour of the browser bar on a phone. The header touches the bar, so it takes the colour of the
+     * header, which is the card of the palette in resources/css/app.css (a test keeps them together).
+     */
+    public function barColor(): string
+    {
+        return match ($this) {
+            self::Light => '#ffffff',
+            self::Dark => '#12302f',
+        };
+    }
 }

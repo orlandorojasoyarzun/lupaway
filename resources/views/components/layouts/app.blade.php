@@ -8,6 +8,13 @@
 
         <title>{{ $title ? $title.' | ' : '' }}{{ config('app.name') }}</title>
 
+        {{-- With a chosen theme the bar follows it; without one the phone decides, so each setting gets its colour. --}}
+        @if ($theme)
+            <meta name="theme-color" content="{{ $theme->barColor() }}">
+        @else
+            <meta name="theme-color" content="{{ \App\Enums\Theme::Light->barColor() }}" media="(prefers-color-scheme: light)">
+            <meta name="theme-color" content="{{ \App\Enums\Theme::Dark->barColor() }}" media="(prefers-color-scheme: dark)">
+        @endif
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
