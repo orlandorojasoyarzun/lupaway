@@ -21,4 +21,11 @@ return [
         'have_account' => '¿Ya tienes cuenta?',
         'log_in' => 'Entrar',
     ],
+    'forgot' => [
+        'title' => 'Recuperar contraseña',
+        'intro' => 'Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.',
+        'email' => 'Correo electrónico',
+        'submit' => 'Enviar enlace',
+        'back_to_login' => 'Volver a entrar',
+    ],
 ];

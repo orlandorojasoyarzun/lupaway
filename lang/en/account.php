@@ -21,4 +21,11 @@ return [
         'have_account' => 'Already have an account?',
         'log_in' => 'Log in',
     ],
+    'forgot' => [
+        'title' => 'Reset your password',
+        'intro' => 'Enter your email and we will send you a link to choose a new password.',
+        'email' => 'Email',
+        'submit' => 'Send link',
+        'back_to_login' => 'Back to log in',
+    ],
 ];
