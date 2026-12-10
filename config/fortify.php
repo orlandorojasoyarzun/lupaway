@@ -76,6 +76,15 @@ return [
     'home' => '/',
 
     /*
+    | A new account must confirm its email, so signing up leads to the notice that asks for it
+    | and not to the home page. Logging in still leads to the home page.
+    */
+
+    'redirects' => [
+        'register' => '/email/verify',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------

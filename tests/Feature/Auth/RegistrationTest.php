@@ -51,7 +51,7 @@ function withPassword(string $password): array
 }
 
 it('registers a person with name, email and password and gives them the user role', function () {
-    register()->assertRedirect(config('fortify.home'));
+    register()->assertRedirect(route('verification.notice'));
 
     $this->assertDatabaseHas('users', [
         'name' => 'Ana Pérez',
@@ -135,7 +135,7 @@ it('waits at most three seconds for the breach service', function () {
 });
 
 it('ignores a role sent by hand and always registers the person as a user', function (string $role) {
-    register(['role' => $role])->assertRedirect(config('fortify.home'));
+    register(['role' => $role])->assertRedirect(route('verification.notice'));
 
     $this->assertDatabaseHas('users', [
         'email' => 'ana@example.com',
@@ -150,7 +150,7 @@ it('ignores a role sent by hand and always registers the person as a user', func
 it('sends a verification email after registering and leaves the email unverified', function () {
     Notification::fake();
 
-    register()->assertRedirect(config('fortify.home'));
+    register()->assertRedirect(route('verification.notice'));
 
     $user = User::firstWhere('email', 'ana@example.com');
 

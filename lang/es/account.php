@@ -35,4 +35,11 @@ return [
         'password_confirmation' => 'Repite la contraseña nueva',
         'submit' => 'Cambiar contraseña',
     ],
+    'verify' => [
+        'title' => 'Revisa tu correo',
+        'intro' => 'Te enviamos un enlace a :email para confirmar tu cuenta. Ábrelo desde este dispositivo o desde otro.',
+        'resend_help' => '¿No te llegó? Mira en la carpeta de correo no deseado o pide otro enlace.',
+        'resend' => 'Enviar el enlace otra vez',
+        'sent' => 'Te enviamos un enlace nuevo.',
+    ],
 ];

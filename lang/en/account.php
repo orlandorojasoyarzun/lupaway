@@ -35,4 +35,11 @@ return [
         'password_confirmation' => 'Repeat the new password',
         'submit' => 'Change password',
     ],
+    'verify' => [
+        'title' => 'Check your email',
+        'intro' => 'We sent a link to :email to confirm your account. Open it on this device or on another one.',
+        'resend_help' => 'Did not get it? Look in your spam folder or ask for another link.',
+        'resend' => 'Send the link again',
+        'sent' => 'We sent you a new link.',
+    ],
 ];

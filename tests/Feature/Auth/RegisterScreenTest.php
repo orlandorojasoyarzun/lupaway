@@ -100,11 +100,12 @@ describe('the form', function () {
 });
 
 describe('registering from it', function () {
-    it('creates the account, leaves the person in the home page', function () {
+    it('creates the account and leaves the person in the notice that asks them to verify the email', function () {
         submitRegisterForm()
             ->assertOk()
             ->assertSeeText('Ana Pérez')
-            ->assertSeeText(trans('home.headline', [], 'es'));
+            ->assertSeeText(trans('account.verify.title', [], 'es'))
+            ->assertSeeText('ana@example.com');
 
         expect(User::where('email', 'ana@example.com')->exists())->toBeTrue();
         test()->assertAuthenticated();
