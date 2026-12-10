@@ -4,7 +4,7 @@
  * The colours of the application have names that say what they are for, and a value for the light theme
  * and another for the dark one. These tests read them from the stylesheet and from the templates.
  */
-const PALETTE_NAMES = ['page', 'card', 'content', 'content-muted', 'accent', 'on-accent', 'line', 'highlight'];
+const PALETTE_NAMES = ['page', 'card', 'content', 'content-muted', 'accent', 'on-accent', 'line', 'highlight', 'danger', 'field-border'];
 
 describe('the names of the colours', function () {
     it('are defined for the light theme', function () {
@@ -66,6 +66,8 @@ describe('legibility', function () {
                 ['accent', 'page'],
                 ['accent', 'card'],
                 ['on-accent', 'accent'],
+                ['danger', 'page'],
+                ['danger', 'card'],
             ] as [$text, $background]) {
                 yield "$theme: $text on $background" => [$theme, $text, $background];
             }
@@ -77,6 +79,21 @@ describe('legibility', function () {
 
         expect(contrast($palette['line'], $palette['page']))->toBeGreaterThanOrEqual(1.1)
             ->and(contrast($palette['line'], $palette['card']))->toBeGreaterThanOrEqual(1.1);
+    })->with(['light', 'dark']);
+
+    // The edge of a field is what tells where to type, so it is a part of the interface and needs 3 to 1 (WCAG 1.4.11).
+    // The line of the cards, at 1.3 to 1, is too faint for that and is not used for fields.
+    it('keeps the edge of the fields visible against the page and against the field itself, in both themes', function (string $theme) {
+        $palette = $theme === 'light' ? lightPalette() : darkPalette();
+
+        expect(contrast($palette['field-border'], $palette['page']))->toBeGreaterThanOrEqual(3.0)
+            ->and(contrast($palette['field-border'], $palette['card']))->toBeGreaterThanOrEqual(3.0);
+    })->with(['light', 'dark']);
+
+    it('has an error colour that is not the accent, so a failure does not look like a link or a title', function (string $theme) {
+        $palette = $theme === 'light' ? lightPalette() : darkPalette();
+
+        expect($palette['danger'])->not->toBe($palette['accent']);
     })->with(['light', 'dark']);
 
     it('knows the highlight is too light to be text on the light page', function () {

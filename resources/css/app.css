@@ -33,6 +33,8 @@
     --color-on-accent: var(--on-accent);
     --color-line: var(--line);
     --color-highlight: var(--highlight);
+    --color-danger: var(--danger);
+    --color-field-border: var(--field-border);
 }
 
 /* The light theme is the base. */
@@ -46,6 +48,8 @@
     --on-accent: #ffffff;
     --line: #d6dedd;
     --highlight: #feb206;
+    --danger: #b3261e;
+    --field-border: #7a8c8a;
 }
 
 /* The dark theme, when it was chosen on purpose... */
@@ -59,6 +63,8 @@
     --on-accent: #0b1d1e;
     --line: #2d4a49;
     --highlight: #feb206;
+    --danger: #ffb4ab;
+    --field-border: #5f8280;
 }
 
 /* ...and also when nothing was chosen and the phone or the browser asks for it, unless light was chosen. */
@@ -73,6 +79,8 @@
         --on-accent: #0b1d1e;
         --line: #2d4a49;
         --highlight: #feb206;
+        --danger: #ffb4ab;
+        --field-border: #5f8280;
     }
 }
 
