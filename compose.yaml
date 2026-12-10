@@ -23,6 +23,14 @@ services:
             - sail
         depends_on:
             - pgsql
+            - mailpit
+    mailpit:
+        image: 'axllent/mailpit:latest'
+        ports:
+            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
+        networks:
+            - sail
     pgsql:
         image: 'imresamu/postgis:17-3.5-alpine'
         ports:
