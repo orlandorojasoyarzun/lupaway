@@ -28,4 +28,11 @@ return [
         'submit' => 'Enviar enlace',
         'back_to_login' => 'Volver a entrar',
     ],
+    'reset' => [
+        'title' => 'Elige una contraseña nueva',
+        'email' => 'Correo electrónico',
+        'password' => 'Contraseña nueva',
+        'password_confirmation' => 'Repite la contraseña nueva',
+        'submit' => 'Cambiar contraseña',
+    ],
 ];

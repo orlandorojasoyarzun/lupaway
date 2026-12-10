@@ -28,4 +28,11 @@ return [
         'submit' => 'Send link',
         'back_to_login' => 'Back to log in',
     ],
+    'reset' => [
+        'title' => 'Choose a new password',
+        'email' => 'Email',
+        'password' => 'New password',
+        'password_confirmation' => 'Repeat the new password',
+        'submit' => 'Change password',
+    ],
 ];

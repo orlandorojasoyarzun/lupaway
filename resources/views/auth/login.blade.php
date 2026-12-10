@@ -2,6 +2,11 @@
     <section class="mx-auto w-full max-w-md py-4 sm:py-8">
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ __('account.login.title') }}</h1>
 
+        {{-- Comes from the screen that changes a forgotten password. --}}
+        @if (session('status'))
+            <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ session('status') }}</p>
+        @endif
+
         {{-- A plain form that posts to Fortify, so the limit of attempts, the neutral failure message and the
              redirect are the ones tested in Phase 1, and it works without JavaScript. --}}
         <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5">

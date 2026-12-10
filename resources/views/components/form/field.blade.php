@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text', 'autocomplete' => null, 'hint' => null])
+@props(['name', 'label', 'type' => 'text', 'autocomplete' => null, 'hint' => null, 'value' => null, 'readonly' => false])
 
 @php
     $hasError = $errors->has($name);
@@ -10,7 +10,8 @@
     <label for="{{ $name }}" class="block text-sm font-medium">{{ $label }}</label>
     {{-- A password is never given back to the page, whatever happened. --}}
     <input type="{{ $type }}" id="{{ $name }}" name="{{ $name }}"
-        @if ($type !== 'password') value="{{ old($name) }}" @endif
+        @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
+        @if ($readonly) readonly @endif
         required
         @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
         @if ($hasError) aria-invalid="true" @endif
