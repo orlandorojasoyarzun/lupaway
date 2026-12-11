@@ -24,9 +24,22 @@ class StorePlaceRequest extends FormRequest
             'type' => ['required', Rule::enum(PlaceType::class)],
             'services' => ['nullable', 'array'],
             'services.*' => ['string', Rule::exists('services', 'slug')],
-            // Any point on Earth for now, so an impossible value is a message and not a database error.
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => ['required', 'numeric', 'between:'.config('places.bounds.south').','.config('places.bounds.north')],
+            'longitude' => ['required', 'numeric', 'between:'.config('places.bounds.west').','.config('places.bounds.east')],
+        ];
+    }
+
+    /**
+     * The limits of the country are the only reason for "between" to fail, so it says so instead of asking
+     * for a number between two values without saying why.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'latitude.between' => __('places.create.latitude_outside', ['min' => config('places.bounds.south'), 'max' => config('places.bounds.north')]),
+            'longitude.between' => __('places.create.longitude_outside', ['min' => config('places.bounds.west'), 'max' => config('places.bounds.east')]),
         ];
     }
 
