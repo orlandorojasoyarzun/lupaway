@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
@@ -32,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Length and not being leaked matter more than composition rules.
         Password::defaults(fn () => Password::min(12)->uncompromised());
+
+        // Sending a proposal, good or bad, counts: a person can not flood the form to fill the queue of moderators.
+        RateLimiter::for('places', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
 
         Gate::define('moderate', fn (User $user) => $user->role->canModerate());
         Gate::define('administer', fn (User $user) => $user->role->canAdminister());

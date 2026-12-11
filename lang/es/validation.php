@@ -160,6 +160,11 @@ return [
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'attributes' => [
         'name' => 'nombre',
+        'description' => 'descripción',
+        'type' => 'tipo de lugar',
+        'latitude' => 'latitud',
+        'longitude' => 'longitud',
+        'services' => 'servicios',
         'email' => 'correo electrónico',
         'password' => 'contraseña',
         'password_confirmation' => 'confirmación de la contraseña',

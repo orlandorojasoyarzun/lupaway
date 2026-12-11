@@ -55,7 +55,7 @@ describe('who can open it', function () {
 
 describe('the form', function () {
     it('sends a POST with a token, never a GET', function () {
-        expect(createPlaceForm())->toMatch('#<form method="POST" action="'.preg_quote(url('/places'), '#').'"[^>]*>(?:(?!</form>).)*name="_token"#s');
+        expect(createPlaceForm())->toMatch('#<form method="POST" action="'.preg_quote(route('places.store'), '#').'"[^>]*>(?:(?!</form>).)*name="_token"#s');
     });
 
     it('has the name, with a label that points to it and a limit of length', function () {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,7 @@ Route::post('/theme', ThemeController::class)->name('theme.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/places/create', 'places.create')->name('places.create');
+    Route::post('/places', [PlaceController::class, 'store'])->middleware('throttle:places')->name('places.store');
 
     // Placeholder areas, to be replaced by the real moderation and admin panels.
     Route::get('/moderation', fn () => 'Moderation')->middleware('can:moderate');

@@ -11,5 +11,7 @@ return [
         'latitude' => 'Latitude',
         'longitude' => 'Longitude',
         'submit' => 'Send for review',
+        'submitted' => 'Thank you. We received your suggestion and a moderator will review it before it is published.',
+        'limit_reached' => 'You already have :max places waiting for review. Wait until we review one to suggest another.',
     ],
 ];
