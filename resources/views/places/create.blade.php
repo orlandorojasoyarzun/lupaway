@@ -32,10 +32,36 @@
                 <x-form.error name="services" />
             </fieldset>
 
-            <div class="grid gap-5 sm:grid-cols-2">
-                <x-form.field name="latitude" type="number" step="any" inputmode="decimal" :label="__('places.create.latitude')" />
-                <x-form.field name="longitude" type="number" step="any" inputmode="decimal" :label="__('places.create.longitude')" />
+            {{-- One row: the two fields share the width and the icon that fills them takes what it needs. --}}
+            <div id="coordinates" class="flex items-start gap-3">
+                <div class="min-w-0 flex-1">
+                    <x-form.field name="latitude" type="number" step="any" inputmode="decimal" :label="__('places.create.latitude')" />
+                </div>
+                <div class="min-w-0 flex-1">
+                    <x-form.field name="longitude" type="number" step="any" inputmode="decimal" :label="__('places.create.longitude')" />
+                </div>
+
+                {{-- Hidden until resources/js/locate.js shows it, so without JavaScript nobody sees a button that does nothing.
+                     The texts are the ones of the language of the person; the script has none of its own. The button is an
+                     icon, so its name is for screen readers (aria-label) and for the mouse (title). mt-6 puts it level with the
+                     fields, under the line of their labels. --}}
+                <div id="locate" hidden class="mt-6"
+                    data-searching="{{ __('places.create.locating') }}"
+                    data-found="{{ __('places.create.located') }}"
+                    data-denied="{{ __('places.create.location_denied') }}"
+                    data-unavailable="{{ __('places.create.location_unavailable') }}"
+                    data-timeout="{{ __('places.create.location_timeout') }}">
+                    <button type="button" id="locate-button" aria-label="{{ __('places.create.locate') }}" title="{{ __('places.create.locate') }}"
+                        class="grid h-11 w-11 place-items-center rounded border border-accent text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
+
+            {{-- empty:hidden: the paragraph takes no room until the script writes a message in it. --}}
+            <p id="locate-status" role="status" aria-live="polite" class="-mt-2 text-sm text-content-muted empty:hidden"></p>
 
             <button type="submit" class="min-h-11 w-full rounded bg-accent px-4 font-medium text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 {{ __('places.create.submit') }}

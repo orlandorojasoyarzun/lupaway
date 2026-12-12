@@ -61,6 +61,9 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Run JavaScript tests
+        run: npm test
+
       - name: Run tests
         run: php artisan test
 
