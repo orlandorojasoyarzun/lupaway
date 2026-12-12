@@ -136,3 +136,8 @@
         display: inline;
     }
 }
+
+/* The pin of the map (resources/js/map.js) takes the accent of the theme. */
+.lupaway-pin {
+    color: var(--accent);
+}

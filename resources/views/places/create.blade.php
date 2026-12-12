@@ -32,6 +32,22 @@
                 <x-form.error name="services" />
             </fieldset>
 
+            {{-- Hidden until resources/js/map.js shows it. The map comes first and the numbers sit under it, as the place they
+                 describe: touching the map fills them. The form works without the map: the numbers are the form. --}}
+            <div id="map-panel" hidden
+                data-tiles="{{ config('places.map.tiles') }}"
+                data-attribution="{{ config('places.map.attribution') }}"
+                data-center-latitude="{{ config('places.map.center')[0] }}"
+                data-center-longitude="{{ config('places.map.center')[1] }}"
+                data-zoom="{{ config('places.map.zoom') }}"
+                data-max-zoom="{{ config('places.map.max_zoom') }}"
+                data-marker-label="{{ __('places.create.map_marker') }}">
+                <p id="map-hint" class="mb-2 text-sm text-content-muted">{{ __('places.create.map_hint') }}</p>
+                {{-- isolate keeps the layers of the map below the header and the menus of the page. --}}
+                <div id="map" role="group" aria-label="{{ __('places.create.map_label') }}" aria-describedby="map-hint"
+                    class="isolate h-72 w-full rounded border border-field-border sm:h-96"></div>
+            </div>
+
             {{-- One row: the two fields share the width and the icon that fills them takes what it needs. --}}
             <div id="coordinates" class="flex items-start gap-3">
                 <div class="min-w-0 flex-1">
