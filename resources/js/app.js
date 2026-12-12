@@ -2,6 +2,9 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { setUpLocate } from './locate.js';
 import { setUpMap } from './map.js';
+import { setUpMenu } from './menu.js';
+
+setUpMenu({ menu: document.getElementById('account-menu'), document });
 
 const latitude = document.getElementById('latitude');
 const longitude = document.getElementById('longitude');

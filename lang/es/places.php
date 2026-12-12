@@ -20,9 +20,14 @@ return [
         'map_label' => 'Mapa para elegir la ubicación del lugar',
         'map_hint' => 'Toca el mapa o arrastra el marcador para elegir dónde está el lugar. La latitud y la longitud se rellenan solas.',
         'map_marker' => 'Ubicación del lugar',
-        'submitted' => 'Gracias. Recibimos tu propuesta y un moderador la revisará antes de publicarla.',
         'limit_reached' => 'Ya tienes :max lugares esperando revisión. Espera a que revisemos alguno para proponer otro.',
         'latitude_outside' => 'La latitud debe estar en Chile, entre :min y :max. Revisa que no la hayas intercambiado con la longitud y que lleve su signo.',
         'longitude_outside' => 'La longitud debe estar en Chile, entre :min y :max. Revisa que no la hayas intercambiado con la latitud y que lleve su signo.',
+    ],
+    'mine' => [
+        'title' => 'Mis lugares',
+        'empty' => 'Todavía no has propuesto ningún lugar.',
+        'propose' => 'Proponer un lugar',
+        'submitted' => 'Gracias. Recibimos tu propuesta y un moderador la revisará antes de publicarla.',
     ],
 ];

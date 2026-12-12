@@ -106,7 +106,22 @@
                      buttons share the row in equal parts, which is stable by itself. --}}
                 <nav aria-label="{{ __('layout.main_navigation') }}" class="flex w-full items-center gap-3 text-sm font-medium sm:w-auto">
                     @auth
-                        <span class="min-w-0 flex-1 truncate text-content-muted sm:flex-none">{{ auth()->user()->name }}</span>
+                        {{-- The name of the person opens the pages of their account. A <details> works without JavaScript;
+                             resources/js/menu.js adds closing it with Escape and when the person goes elsewhere. --}}
+                        <details id="account-menu" class="relative min-w-0 flex-1 sm:flex-none">
+                            <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                                <span class="truncate">{{ auth()->user()->name }}</span>
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="shrink-0">
+                                    <path d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </summary>
+                            <div role="group" aria-label="{{ __('layout.account_menu') }}" class="absolute left-0 z-20 mt-1 min-w-48 rounded border border-line bg-card p-1 shadow-lg sm:left-auto sm:right-0">
+                                @foreach (['places.mine' => 'layout.my_places', 'places.create' => 'layout.propose_place'] as $route => $text)
+                                    <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
+                                        class="flex min-h-11 items-center whitespace-nowrap rounded px-3 text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:font-semibold">{{ __($text) }}</a>
+                                @endforeach
+                            </div>
+                        </details>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="min-h-11 whitespace-nowrap rounded px-3 sm:w-24 text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">

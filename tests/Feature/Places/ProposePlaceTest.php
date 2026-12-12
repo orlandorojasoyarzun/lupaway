@@ -117,12 +117,12 @@ describe('a good proposal', function () {
         expect(Place::approved()->count())->toBe(0);
     });
 
-    it('leads back to the form with a confirmation, in the language of the person', function (string $browser, string $locale) {
+    it('leads to the list of the places of the person with a confirmation, in their language', function (string $browser, string $locale) {
         $response = proposePlace(validProposal(), browser: $browser);
 
-        $response->assertRedirect(route('places.create'));
+        $response->assertRedirect(route('places.mine'));
 
-        test()->followRedirects($response)->assertSeeText(trans('places.create.submitted', [], $locale));
+        test()->followRedirects($response)->assertSeeText(trans('places.mine.submitted', [], $locale));
     })->with([
         'Spanish browser' => ['es', 'es'],
         'English browser' => ['en', 'en'],

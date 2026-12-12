@@ -20,9 +20,14 @@ return [
         'map_label' => 'Map to choose the location of the place',
         'map_hint' => 'Tap the map or drag the marker to choose where the place is. The latitude and the longitude fill in by themselves.',
         'map_marker' => 'Location of the place',
-        'submitted' => 'Thank you. We received your suggestion and a moderator will review it before it is published.',
         'limit_reached' => 'You already have :max places waiting for review. Wait until we review one to suggest another.',
         'latitude_outside' => 'The latitude must be in Chile, between :min and :max. Check that it is not swapped with the longitude and that it has its sign.',
         'longitude_outside' => 'The longitude must be in Chile, between :min and :max. Check that it is not swapped with the latitude and that it has its sign.',
+    ],
+    'mine' => [
+        'title' => 'My places',
+        'empty' => 'You have not suggested any place yet.',
+        'propose' => 'Propose a place',
+        'submitted' => 'Thank you. We received your suggestion and a moderator will review it before it is published.',
     ],
 ];

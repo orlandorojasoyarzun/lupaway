@@ -12,6 +12,7 @@ Route::post('/theme', ThemeController::class)->name('theme.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/places/create', 'places.create')->name('places.create');
+    Route::get('/my-places', [PlaceController::class, 'mine'])->name('places.mine');
     Route::post('/places', [PlaceController::class, 'store'])->middleware('throttle:places')->name('places.store');
 
     // Placeholder areas, to be replaced by the real moderation and admin panels.

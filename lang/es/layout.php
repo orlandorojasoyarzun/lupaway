@@ -11,5 +11,8 @@ return [
     'light_mode' => 'Modo claro',
     'dark_mode' => 'Modo oscuro',
     'log_out' => 'Salir',
+    'account_menu' => 'Menú de la cuenta',
+    'my_places' => 'Mis lugares',
+    'propose_place' => 'Proponer un lugar',
     'description' => 'Directorio colaborativo de lugares para viajar en autocaravana, camper y van por el sur de Chile.',
 ];

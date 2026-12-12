@@ -2,10 +2,6 @@
     <section class="mx-auto w-full max-w-xl py-4 sm:py-8">
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ __('places.create.title') }}</h1>
 
-        @if (session('place_submitted'))
-            <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __('places.create.submitted') }}</p>
-        @endif
-
         <form method="POST" action="{{ route('places.store') }}" class="mt-6 space-y-5">
             @csrf
 
