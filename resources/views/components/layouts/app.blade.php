@@ -104,12 +104,17 @@
                 {{-- From the "sm" size up the account buttons have a fixed width that fits the longest text of the languages
                      we have, so the settings next to them do not move when the language changes. On a phone the two
                      buttons share the row in equal parts, which is stable by itself. --}}
-                <nav aria-label="{{ __('layout.main_navigation') }}" class="flex w-full items-center gap-3 text-sm font-medium sm:w-auto">
+                {{-- On wide screens the link to the home page and the name have a tight gap, because the text of each one already
+                     has its own air: the fixed width of the link and the padding of the name. Someone who is not logged in
+                     keeps the wider gap between the buttons. --}}
+                <nav aria-label="{{ __('layout.main_navigation') }}" @class(['flex w-full items-center gap-3 text-sm font-medium sm:w-auto', 'sm:gap-1' => auth()->check()])>
                     @auth
+                        <x-layouts.home-link />
+
                         {{-- The name of the person opens the pages of their account. A <details> works without JavaScript;
                              resources/js/menu.js adds closing it with Escape and when the person goes elsewhere. --}}
                         <details id="account-menu" class="relative min-w-0 flex-1 sm:flex-none">
-                            <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                            <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded sm:px-2 text-content-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
                                 <span class="truncate">{{ auth()->user()->name }}</span>
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="shrink-0">
                                     <path d="M6 9l6 6 6-6"/>
@@ -120,15 +125,18 @@
                                     <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
                                         class="flex min-h-11 items-center whitespace-nowrap rounded px-3 text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:font-semibold">{{ __($text) }}</a>
                                 @endforeach
+
+                                {{-- Closing the session is the last thing of the menu, apart from the pages by a line. --}}
+                                <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-line pt-1">
+                                    @csrf
+                                    <button type="submit" class="flex min-h-11 w-full items-center whitespace-nowrap rounded px-3 text-left text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent">
+                                        {{ __('layout.log_out') }}
+                                    </button>
+                                </form>
                             </div>
                         </details>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="min-h-11 whitespace-nowrap rounded px-3 sm:w-24 text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent">
-                                {{ __('layout.log_out') }}
-                            </button>
-                        </form>
                     @else
+                        <x-layouts.home-link />
                         <a href="{{ route('login') }}" class="flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded border border-accent px-3 text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-24 sm:flex-none">
                             {{ __('layout.log_in') }}
                         </a>

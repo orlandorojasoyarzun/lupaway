@@ -121,7 +121,7 @@ describe('the account area', function () {
             ->and($html)->not->toContain('href="'.route('login').'"')
             ->and($html)->not->toContain('href="'.route('register').'"');
     })->with([
-        'Spanish' => ['es', 'Salir'],
+        'Spanish' => ['es', 'Cerrar sesión'],
         'English' => ['en', 'Log out'],
     ]);
 

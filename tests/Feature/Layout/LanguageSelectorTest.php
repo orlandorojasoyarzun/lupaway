@@ -193,14 +193,17 @@ describe('stability when the language changes', function () {
         'sign up' => ['register'],
     ]);
 
-    it('gives the log out button the same fixed width in every language', function () {
-        $spanish = accountControlClasses('es', 'type="submit"', loggedIn: true);
-        $english = accountControlClasses('en', 'type="submit"', loggedIn: true);
+    it('gives the link to the home page the same fixed width in every language, so the settings next to it do not move', function (bool $loggedIn) {
+        $spanish = accountControlClasses('es', 'href="'.route('home').'"', loggedIn: $loggedIn);
+        $english = accountControlClasses('en', 'href="'.route('home').'"', loggedIn: $loggedIn);
 
         expect($spanish)->not->toBeNull()
             ->and($spanish)->toBe($english)
             ->and($spanish)->toMatch('#\bsm:w-\d+\b#');
-    });
+    })->with([
+        'logged out' => [false],
+        'logged in' => [true],
+    ]);
 
     it('gives each language button a fixed width, so the one that is active can not make the pill change size', function () {
         $buttons = languageButtons(selectorPage('es'));

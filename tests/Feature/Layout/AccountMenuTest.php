@@ -60,14 +60,22 @@ describe('what is inside', function () {
         expect($menu)->toMatch('#</summary>.*<a\b[^>]*\bhref="'.preg_quote(route('places.mine'), '#').'"[^>]*>\s*'.$mine.'\s*</a>.*<a\b[^>]*\bhref="'.preg_quote(route('places.create'), '#').'"[^>]*>\s*'.$propose.'\s*</a>#s');
     })->with(['es', 'en']);
 
-    it('has nothing else but the pages: the links are not in the header any more', function () {
+    it('has the pages of the account only inside the menu: the links are not in the header any more', function () {
         $outside = preg_replace('#<details\b.*?</details>#s', '', accountMenuNav());
 
         expect($outside)->not->toContain(route('places.mine'))->not->toContain(route('places.create'));
     });
 
-    it('keeps the button to log out in the header, after the menu', function () {
-        expect(accountMenuNav())->toMatch('#</details>.*action="'.preg_quote(route('logout'), '#').'"#s');
+    it('has the button to log out as the last thing of the menu, after the pages, in their language', function (string $locale) {
+        expect(accountMenu($locale))->toMatch('#href="'.preg_quote(route('settings'), '#').'".*<form method="POST" action="'.preg_quote(route('logout'), '#').'"[^>]*>\s*<input type="hidden" name="_token"[^>]*>\s*<button\b[^>]*type="submit"[^>]*>\s*'.preg_quote(e(trans('layout.log_out', [], $locale)), '#').'\s*</button>\s*</form>\s*</div>\s*</details>$#s');
+    })->with(['es', 'en']);
+
+    it('is not in the header any more, outside the menu', function () {
+        expect(preg_replace('#<details\b.*?</details>#s', '', accountMenuNav()))->not->toContain(route('logout'));
+    });
+
+    it('says to close the session and not only to leave, so it is clear that the account is closed', function () {
+        expect(trans('layout.log_out', [], 'es'))->toBe('Cerrar sesión')->and(trans('layout.log_out', [], 'en'))->toBe('Log out');
     });
 
     it('is given a name for screen readers, in their language', function (string $locale) {
