@@ -13,6 +13,7 @@ return [
     'account_menu' => 'Account menu',
     'my_places' => 'My places',
     'propose_place' => 'Propose a place',
+    'settings' => 'Settings',
     'log_out' => 'Log out',
     'description' => 'A collaborative directory of places for motorhome, camper and van travellers in southern Chile.',
 ];

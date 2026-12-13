@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text', 'autocomplete' => null, 'maxlength' => null, 'step' => null, 'inputmode' => null, 'hint' => null, 'value' => null, 'readonly' => false])
+@props(['name', 'label', 'type' => 'text', 'autocomplete' => null, 'maxlength' => null, 'step' => null, 'inputmode' => null, 'hint' => null, 'value' => null, 'readonly' => false, 'required' => true])
 
 @php
     $hasError = $errors->has($name);
@@ -12,7 +12,7 @@
     <input type="{{ $type }}" id="{{ $name }}" name="{{ $name }}"
         @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
         @if ($readonly) readonly @endif
-        required
+        @if ($required) required @endif
         @if ($maxlength) maxlength="{{ $maxlength }}" @endif
         @if ($step) step="{{ $step }}" @endif
         @if ($inputmode) inputmode="{{ $inputmode }}" @endif

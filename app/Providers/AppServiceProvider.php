@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         // Sending a proposal, good or bad, counts: a person can not flood the form to fill the queue of moderators.
         RateLimiter::for('places', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
 
+        // Saving the settings asks for the current password to change the email, so every try counts, good or bad.
+        RateLimiter::for('settings', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
+
         Gate::define('moderate', fn (User $user) => $user->role->canModerate());
         Gate::define('administer', fn (User $user) => $user->role->canAdminister());
     }

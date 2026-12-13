@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
+
+class SettingsController extends Controller
+{
+    public function show(Request $request): View
+    {
+        return view('settings', ['user' => $request->user()]);
+    }
+
+    /**
+     * Only the name, the email and the password that proves who asks are read: the role, the verification
+     * and everything else that could come with the request are not.
+     */
+    public function updateProfile(Request $request, UpdatesUserProfileInformation $updater): RedirectResponse
+    {
+        $user = $request->user();
+
+        $updater->update($user, $request->only(['name', 'email', 'current_password']));
+
+        return redirect()->route('settings')->with('settings_saved', $user->wasChanged('email') ? 'email' : 'profile');
+    }
+}

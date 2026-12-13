@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,12 @@ Route::view('/', 'home')->name('home');
 
 Route::post('/locale', LocaleController::class)->name('locale.update');
 Route::post('/theme', ThemeController::class)->name('theme.update');
+
+// The settings need a session but not a verified email: that is where a mistake in the email is mended.
+Route::middleware('auth')->group(function () {
+    Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
+    Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->middleware('throttle:settings')->name('settings.profile.update');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/places/create', 'places.create')->name('places.create');

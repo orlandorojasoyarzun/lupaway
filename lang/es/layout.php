@@ -14,5 +14,6 @@ return [
     'account_menu' => 'Menú de la cuenta',
     'my_places' => 'Mis lugares',
     'propose_place' => 'Proponer un lugar',
+    'settings' => 'Ajustes',
     'description' => 'Directorio colaborativo de lugares para viajar en autocaravana, camper y van por el sur de Chile.',
 ];

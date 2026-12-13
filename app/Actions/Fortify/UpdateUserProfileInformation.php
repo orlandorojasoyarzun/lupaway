@@ -20,6 +20,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     public function update(User $user, array $input): void
     {
+        // Changing the email decides where the password is reset, so it asks for the current password: someone who
+        // finds a session open can not take the account over. The name can change without it.
+        $changesEmail = ($input['email'] ?? null) !== $user->email;
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
 
@@ -30,7 +34,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             ],
-        ])->validateWithBag('updateProfileInformation');
+
+            'current_password' => $changesEmail ? ['required', 'string', 'current_password:web'] : [],
+        ])->validate();
 
         if ($input['email'] !== $user->email &&
             $user instanceof MustVerifyEmail) {

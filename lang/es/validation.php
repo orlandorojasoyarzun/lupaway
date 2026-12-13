@@ -166,6 +166,7 @@ return [
         'longitude' => 'longitud',
         'services' => 'servicios',
         'email' => 'correo electrónico',
+        'current_password' => 'contraseña actual',
         'password' => 'contraseña',
         'password_confirmation' => 'confirmación de la contraseña',
     ],
