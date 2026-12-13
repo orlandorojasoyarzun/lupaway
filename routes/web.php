@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ThemeController;
@@ -25,7 +26,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/my-places', [PlaceController::class, 'mine'])->name('places.mine');
     Route::post('/places', [PlaceController::class, 'store'])->middleware('throttle:places')->name('places.store');
 
-    // Placeholder areas, to be replaced by the real moderation and admin panels.
-    Route::get('/moderation', fn () => 'Moderation')->middleware('can:moderate');
+    // Placeholder area, to be replaced by the real admin panel.
+    Route::middleware('can:moderate')->group(function () {
+        Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
+        Route::get('/moderation/places/{place}', [ModerationController::class, 'show'])->name('moderation.show');
+    });
+
     Route::get('/admin', fn () => 'Administration')->middleware('can:administer');
 });

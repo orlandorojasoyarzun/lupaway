@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 
 function userWithRole(string $role, array $attributes = []): User
@@ -81,4 +82,23 @@ describe('privileged accounts', function () {
 
         expect($user->fresh()->role->value)->toBe('user');
     });
+});
+
+describe('a user that was just created', function () {
+    it('is a regular user in memory too, without asking the database again, so the gates can read the role', function () {
+        $user = User::create(['name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'a-long-and-unusual-password']);
+
+        expect($user->role)->toBe(UserRole::User)
+            ->and($user->can('moderate'))->toBeFalse()
+            ->and($user->can('administer'))->toBeFalse();
+    });
+
+    it('can be a moderator or an administrator from the start', function (string $role, bool $moderates, bool $administers) {
+        $user = User::factory()->create(['role' => $role]);
+
+        expect($user->can('moderate'))->toBe($moderates)->and($user->can('administer'))->toBe($administers);
+    })->with([
+        'moderator' => ['moderator', true, false],
+        'admin' => ['admin', true, true],
+    ]);
 });

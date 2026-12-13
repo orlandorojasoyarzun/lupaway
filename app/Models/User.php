@@ -20,6 +20,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // The database has the same default; this keeps a user that was just created coherent in memory, so the gates can
+    // read the role without asking the database again.
+    protected $attributes = ['role' => 'user'];
+
     /**
      * @return HasMany<Place, $this>
      */

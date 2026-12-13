@@ -121,7 +121,10 @@
                                 </svg>
                             </summary>
                             <div role="group" aria-label="{{ __('layout.account_menu') }}" class="absolute left-0 z-20 mt-1 min-w-48 rounded border border-line bg-card p-1 shadow-lg sm:left-auto sm:right-0">
-                                @foreach (['places.mine' => 'layout.my_places', 'places.create' => 'layout.propose_place', 'settings' => 'layout.settings'] as $route => $text)
+                                {{-- What is for moderators is only offered to them: for anyone else the page would be forbidden. It is one
+                                     expression, because the short form of @php and the block form can not live in the same file. --}}
+                                @php($pages = ['places.mine' => 'layout.my_places', 'places.create' => 'layout.propose_place', ...(auth()->user()->can('moderate') ? ['moderation.index' => 'layout.moderation'] : []), 'settings' => 'layout.settings'])
+                                @foreach ($pages as $route => $text)
                                     <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
                                         class="flex min-h-11 items-center whitespace-nowrap rounded px-3 text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:font-semibold">{{ __($text) }}</a>
                                 @endforeach
