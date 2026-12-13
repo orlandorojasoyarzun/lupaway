@@ -1,0 +1,107 @@
+<?php
+
+use App\Enums\PlaceStatus;
+use App\Models\Place;
+use App\Models\User;
+
+/**
+ * The home page is a map of the approved places, for anyone: nobody needs an account to look.
+ */
+function homeMain(string $browser = 'es', ?User $as = null): string
+{
+    $request = $as ? test()->actingAs($as) : test();
+    preg_match('#<main.*?</main>#s', $request->withHeaders(['Accept-Language' => $browser])->get('/')->getContent(), $main);
+
+    return $main[0] ?? '';
+}
+
+function homeMapPanel(string $main): string
+{
+    preg_match('#<div\b[^>]*id="places-map"[^>]*>#', $main, $panel);
+
+    return $panel[0] ?? '';
+}
+
+describe('who sees the map', function () {
+    it('is anyone, with no account', function () {
+        test()->get('/')->assertOk();
+
+        expect(homeMapPanel(homeMain()))->not->toBe('');
+    });
+
+    it('is also a person who is logged in, verified or not', function (bool $verified) {
+        $user = $verified ? User::factory()->create() : User::factory()->unverified()->create();
+
+        expect(homeMapPanel(homeMain(as: $user)))->not->toBe('');
+    })->with([true, false]);
+});
+
+describe('the map', function () {
+    it('asks where the places are to the address of the map of the places, and the page has none of them', function () {
+        $place = Place::factory()->create(['name' => 'Secret Name']);
+        $place->forceFill(['status' => PlaceStatus::Approved])->save();
+
+        $main = homeMain();
+
+        expect(homeMapPanel($main))->toContain('data-endpoint="'.route('map.places').'"')
+            ->and($main)->not->toContain('Secret Name');
+    });
+
+    it('starts over the south of Chile, with the tiles and the attribution of the settings', function () {
+        $panel = homeMapPanel(homeMain());
+
+        expect($panel)->toContain('data-tiles="'.config('places.map.tiles').'"')
+            ->and($panel)->toContain('data-center-latitude="'.config('places.map.center')[0].'"')
+            ->and($panel)->toContain('data-center-longitude="'.config('places.map.center')[1].'"')
+            ->and($panel)->toContain('data-zoom="'.config('places.map.zoom').'"')
+            ->and($panel)->toContain('data-max-zoom="'.config('places.map.max_zoom').'"')
+            ->and($panel)->toContain('data-attribution="'.e(config('places.map.attribution')).'"');
+    });
+
+    it('is hidden until the script shows it, so nobody sees an empty box', function () {
+        expect(homeMapPanel(homeMain()))->toMatch('#\shidden[\s>]#');
+    });
+
+    it('says in the language of the person what to tell when the places do not load, are cut or are none', function (string $browser, array $texts) {
+        $panel = homeMapPanel(homeMain($browser));
+
+        foreach ($texts as $attribute => $text) {
+            expect($panel)->toContain($attribute.'="'.$text.'"');
+        }
+    })->with([
+        'es' => ['es', ['data-error' => 'No pudimos cargar los lugares. Mueve el mapa para intentarlo de nuevo.', 'data-truncated' => 'Hay más lugares en esta zona. Acércate para verlos.', 'data-empty' => 'Aún no hay lugares aprobados en esta zona.']],
+        'en' => ['en', ['data-error' => 'We could not load the places. Move the map to try again.', 'data-truncated' => 'There are more places in this area. Zoom in to see them.', 'data-empty' => 'There are no approved places in this area yet.']],
+    ]);
+
+    it('has a place for those messages that a screen reader announces', function () {
+        expect(homeMain())->toMatch('#<p\b(?=[^>]*id="places-map-status")(?=[^>]*role="status")[^>]*>#');
+    });
+
+    it('has a name for the map and a text for those who have no script', function () {
+        $main = homeMain();
+
+        expect($main)->toMatch('#<div\b(?=[^>]*id="places-map-canvas")(?=[^>]*role="group")(?=[^>]*aria-label="Mapa de lugares")[^>]*>#')
+            ->and($main)->toMatch('#<noscript>.*?mapa.*?</noscript>#si');
+    });
+});
+
+describe('the way to propose a place', function () {
+    it('is a link to the form, for everyone', function (string $browser, string $text) {
+        expect(homeMain($browser))->toMatch('#<a\b[^>]*href="'.preg_quote(route('places.create'), '#').'"[^>]*>\s*'.preg_quote($text, '#').'#');
+    })->with([['es', 'Proponer un lugar'], ['en', 'Propose a place']]);
+
+    it('leads someone who is not logged in to log in, and then to the form', function () {
+        $user = User::factory()->create(['password' => 'a-long-enough-password-12']);
+
+        test()->get(route('places.create'))->assertRedirect(route('login'));
+
+        test()->post(route('login'), ['email' => $user->email, 'password' => 'a-long-enough-password-12'])
+            ->assertRedirect(route('places.create'));
+    });
+});
+
+describe('the page', function () {
+    it('keeps its headline over the map', function () {
+        expect(homeMain())->toContain('Encuentra dónde pasar la noche en el sur de Chile');
+    });
+});

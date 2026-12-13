@@ -3,11 +3,15 @@
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\PlacesMapController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+
+// What the map of the home page asks for. Public on purpose: nobody needs an account to look.
+Route::get('/map/places', PlacesMapController::class)->middleware('throttle:map')->name('map.places');
 
 Route::post('/locale', LocaleController::class)->name('locale.update');
 Route::post('/theme', ThemeController::class)->name('theme.update');

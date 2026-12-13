@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { setUpLocate } from './locate.js';
 import { setUpMap } from './map.js';
 import { setUpMenu } from './menu.js';
+import { setUpPlacesMap } from './places-map.js';
 
 setUpMenu({ menu: document.getElementById('account-menu'), document });
 
@@ -40,6 +41,28 @@ if (panel) {
             zoom: Number(panel.dataset.zoom),
             maxZoom: Number(panel.dataset.maxZoom),
             markerLabel: panel.dataset.markerLabel,
+        },
+    });
+}
+
+const placesMap = document.getElementById('places-map');
+
+if (placesMap) {
+    setUpPlacesMap({
+        root: placesMap,
+        element: document.getElementById('places-map-canvas'),
+        status: document.getElementById('places-map-status'),
+        L,
+        fetch: window.fetch.bind(window),
+        document,
+        options: {
+            endpoint: placesMap.dataset.endpoint,
+            tiles: placesMap.dataset.tiles,
+            attribution: placesMap.dataset.attribution,
+            center: [Number(placesMap.dataset.centerLatitude), Number(placesMap.dataset.centerLongitude)],
+            zoom: Number(placesMap.dataset.zoom),
+            maxZoom: Number(placesMap.dataset.maxZoom),
+            messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty },
         },
     });
 }

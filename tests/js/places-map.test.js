@@ -1,0 +1,407 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { setUpPlacesMap } from '../../resources/js/places-map.js';
+
+// The map of the home page: it asks the server for the approved places inside the window the person looks at, each
+// time the window changes, and draws them. Leaflet, fetch and the document are replaced by small objects, so the
+// behaviour is checked without a browser; that the real Leaflet draws it is something to see in the browser.
+
+const options = {
+    endpoint: 'https://lupaway.test/map/places',
+    tiles: 'https://tiles.example/{z}/{x}/{y}.png',
+    attribution: '&copy; Somebody',
+    center: [-39.5, -72.5],
+    zoom: 7,
+    maxZoom: 19,
+    messages: { error: 'It did not load', truncated: 'There are more', empty: 'There are none' },
+};
+
+const BOUNDS = { south: -40, west: -73, north: -38, east: -71 };
+
+function fakeLeaflet(bounds = BOUNDS) {
+    const L = { maps: [], layers: [], markers: [], groups: [], bounds: { ...bounds } };
+
+    L.map = (element) => {
+        const map = {
+            element,
+            views: [],
+            handlers: {},
+            setView(center, zoom) { map.views.push([center, zoom]); return map; },
+            getBounds: () => ({
+                getSouth: () => L.bounds.south,
+                getWest: () => L.bounds.west,
+                getNorth: () => L.bounds.north,
+                getEast: () => L.bounds.east,
+            }),
+            on(type, handler) { map.handlers[type] = handler; return map; },
+            // What Leaflet does when the person stops moving the map.
+            moveEnd() { map.handlers.moveend?.(); },
+        };
+        L.maps.push(map);
+
+        return map;
+    };
+
+    L.tileLayer = (url, layerOptions) => {
+        const layer = { url, layerOptions, map: null, addTo(map) { layer.map = map; return layer; } };
+        L.layers.push(layer);
+
+        return layer;
+    };
+
+    L.divIcon = (iconOptions) => ({ iconOptions });
+
+    L.layerGroup = () => {
+        const group = {
+            map: null,
+            markers: [],
+            addTo(map) { group.map = map; return group; },
+            addLayer(marker) { group.markers.push(marker); marker.group = group; return group; },
+            clearLayers() { group.markers.forEach((marker) => { marker.removed = true; }); group.markers = []; return group; },
+        };
+        L.groups.push(group);
+
+        return group;
+    };
+
+    L.marker = (latlng, markerOptions) => {
+        const marker = {
+            latlng,
+            markerOptions,
+            popup: null,
+            removed: false,
+            addTo(target) { (target.addLayer ? target.addLayer(marker) : (marker.map = target)); return marker; },
+            bindPopup(content) { marker.popup = content; return marker; },
+        };
+        L.markers.push(marker);
+
+        return marker;
+    };
+
+    return L;
+}
+
+// A document that only knows how to build the little tree of a popup.
+const fakeDocument = {
+    createElement: (tag) => ({
+        tag,
+        children: [],
+        textContent: '',
+        append(...nodes) { this.children.push(...nodes); },
+    }),
+};
+
+// The text of a tree of fake elements, the way a person would read it.
+const textOf = (node) => (typeof node === 'string' ? node : [node.textContent, ...node.children.map(textOf)].join(' ').trim());
+
+const place = (name, extra = {}) => ({
+    name, type: 'campsite', type_label: 'Camping', services: [], latitude: -39.28, longitude: -72.22, ...extra,
+});
+
+// A fetch that answers, when the test says so, with what the test says.
+function fakeFetch({ obeysAbort = true } = {}) {
+    const calls = [];
+    const fetch = (url, init) => new Promise((resolve, reject) => {
+        const call = {
+            url,
+            init,
+            answer: (body, { ok = true, status = 200 } = {}) => resolve({ ok, status, json: async () => body }),
+            fail: (error = new TypeError('network')) => reject(error),
+        };
+        if (obeysAbort) init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+        calls.push(call);
+    });
+    fetch.calls = calls;
+
+    return fetch;
+}
+
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+function setUp(given = {}) {
+    // A browser where Leaflet did not load is passed as undefined, which a default value would replace.
+    const L = 'L' in given ? given.L : fakeLeaflet();
+    const fetch = given.fetch ?? fakeFetch();
+    const status = given.status ?? { textContent: '' };
+    const root = { hidden: true };
+    const element = {};
+
+    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options });
+
+    return { root, element, status, L, fetch, map: L?.maps[0] };
+}
+
+const answer = async (fetch, body, which = fetch.calls.length - 1) => {
+    fetch.calls[which].answer(body);
+    await tick();
+};
+
+describe('the map of the places', () => {
+    it('is shown when Leaflet is there', () => {
+        assert.equal(setUp().root.hidden, false);
+    });
+
+    it('stays hidden when Leaflet did not load, and asks for nothing', () => {
+        const { root, fetch } = setUp({ L: undefined });
+
+        assert.equal(root.hidden, true);
+        assert.equal(fetch.calls.length, 0);
+    });
+
+    it('is drawn in its element, with the tiles and the attribution that the server says', () => {
+        const { L, element, map } = setUp();
+
+        assert.equal(map.element, element);
+        assert.equal(L.layers[0].url, options.tiles);
+        assert.equal(L.layers[0].layerOptions.attribution, options.attribution);
+        assert.equal(L.layers[0].layerOptions.maxZoom, options.maxZoom);
+        assert.equal(L.layers[0].map, map);
+    });
+
+    it('starts over the south of Chile', () => {
+        assert.deepEqual(setUp().map.views.at(-1), [options.center, options.zoom]);
+    });
+});
+
+describe('asking for the places', () => {
+    it('is done at the start, for the window that the map shows, to the address of the server', () => {
+        const { fetch } = setUp();
+
+        assert.equal(fetch.calls.length, 1);
+        assert.equal(fetch.calls[0].url, 'https://lupaway.test/map/places?south=-40&west=-73&north=-38&east=-71');
+        assert.equal(fetch.calls[0].init.headers.Accept, 'application/json');
+    });
+
+    it('is done again each time the person stops moving the map, for the new window', () => {
+        const { L, fetch, map } = setUp();
+
+        L.bounds = { south: -41, west: -74, north: -39, east: -72 };
+        map.moveEnd();
+
+        assert.equal(fetch.calls.length, 2);
+        assert.equal(fetch.calls[1].url, 'https://lupaway.test/map/places?south=-41&west=-74&north=-39&east=-72');
+    });
+
+    it('never goes out of the world when the map is zoomed out, which Leaflet shows repeated', () => {
+        const { L, fetch, map } = setUp();
+
+        L.bounds = { south: -95, west: -300, north: 95, east: 400 };
+        map.moveEnd();
+
+        assert.equal(fetch.calls[1].url, 'https://lupaway.test/map/places?south=-90&west=-180&north=90&east=180');
+    });
+
+    it('cancels the question that is still waiting when the window changes again', () => {
+        const { fetch, map } = setUp();
+
+        map.moveEnd();
+
+        assert.equal(fetch.calls[0].init.signal.aborted, true);
+        assert.equal(fetch.calls[1].init.signal.aborted, false);
+    });
+
+    it('does not draw a late answer to a question that was cancelled, even if the network did not stop it', async () => {
+        const { L, fetch, map, status } = setUp({ fetch: fakeFetch({ obeysAbort: false }) });
+
+        map.moveEnd();
+        await answer(fetch, { data: [place('Old')], truncated: false }, 0);
+
+        assert.equal(L.markers.length, 0);
+        assert.equal(status.textContent, '');
+
+        await answer(fetch, { data: [place('New')], truncated: false }, 1);
+
+        assert.equal(L.markers.length, 1);
+    });
+
+    it('does not draw the answer to a question that was cancelled, nor complains about it', async () => {
+        const { L, fetch, map, status } = setUp();
+
+        map.moveEnd();
+        await tick();
+        await answer(fetch, { data: [place('Old')], truncated: false }, 0);
+
+        assert.equal(L.markers.length, 0);
+        assert.equal(status.textContent, '');
+    });
+});
+
+describe('drawing the places', () => {
+    it('puts a marker where each place is, with its name for who uses the keyboard or a reader', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { latitude: -39.1, longitude: -72.1 }), place('El Bosque')], truncated: false });
+
+        assert.equal(L.markers.length, 2);
+        assert.deepEqual(L.markers[0].latlng, [-39.1, -72.1]);
+        assert.equal(L.markers[0].markerOptions.title, 'Los Coihues');
+        assert.equal(L.markers[0].markerOptions.keyboard, true);
+    });
+
+    it('draws the pin that the form draws, and it cannot be dragged', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues')], truncated: false });
+
+        const { iconOptions } = L.markers[0].markerOptions.icon;
+
+        assert.equal(iconOptions.className, 'lupaway-pin');
+        assert.match(iconOptions.html, /^<svg\b/);
+        assert.notEqual(L.markers[0].markerOptions.draggable, true);
+    });
+
+    it('opens a popup with the name, the type and the services', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { services: ['Agua potable', 'Electricidad'] })], truncated: false });
+
+        const text = textOf(L.markers[0].popup);
+
+        assert.match(text, /Los Coihues/);
+        assert.match(text, /Camping/);
+        assert.match(text, /Agua potable, Electricidad/);
+    });
+
+    it('says nothing of services when there are none', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues')], truncated: false });
+
+        assert.equal(L.markers[0].popup.children.length, 2);
+    });
+
+    it('writes the popup as text, never as markup, because the name was written by a stranger', async () => {
+        const { L, fetch } = setUp();
+        const attack = '<img src=x onerror=alert(1)>';
+
+        await answer(fetch, { data: [place(attack, { type_label: attack, services: [attack] })], truncated: false });
+
+        const walk = (node) => [node, ...(node.children ?? []).flatMap(walk)].filter((item) => typeof item === 'object');
+
+        assert.ok(walk(L.markers[0].popup).every((node) => !('innerHTML' in node)));
+        assert.equal(typeof L.markers[0].popup, 'object', 'an element and not a string, which Leaflet would read as HTML');
+        assert.ok(textOf(L.markers[0].popup).includes(attack));
+    });
+
+    it('replaces the places of the last window with the ones of the new window', async () => {
+        const { L, fetch, map } = setUp();
+
+        await answer(fetch, { data: [place('Old')], truncated: false });
+        map.moveEnd();
+        await answer(fetch, { data: [place('New')], truncated: false });
+
+        const alive = L.markers.filter((marker) => !marker.removed);
+
+        assert.equal(alive.length, 1);
+        assert.equal(alive[0].markerOptions.title, 'New');
+    });
+
+    it('draws all the markers in one group over the map, so they are cleared together', async () => {
+        const { L, fetch, map } = setUp();
+
+        await answer(fetch, { data: [place('A'), place('B')], truncated: false });
+
+        assert.equal(L.groups.length, 1);
+        assert.equal(L.groups[0].map, map);
+        assert.equal(L.groups[0].markers.length, 2);
+    });
+});
+
+describe('what the person is told', () => {
+    it('is nothing when there are places and they all fit', async () => {
+        const { fetch, status } = setUp();
+
+        await answer(fetch, { data: [place('A')], truncated: false });
+
+        assert.equal(status.textContent, '');
+    });
+
+    it('is that there are more, when the server cut the list', async () => {
+        const { fetch, status } = setUp();
+
+        await answer(fetch, { data: [place('A')], truncated: true });
+
+        assert.equal(status.textContent, options.messages.truncated);
+    });
+
+    it('is that there are none, when the window is empty', async () => {
+        const { fetch, status } = setUp();
+
+        await answer(fetch, { data: [], truncated: false });
+
+        assert.equal(status.textContent, options.messages.empty);
+    });
+
+    it('is that it failed, when the network fails, and the map stays usable', async () => {
+        const { fetch, status, map } = setUp();
+
+        fetch.calls[0].fail();
+        await tick();
+
+        assert.equal(status.textContent, options.messages.error);
+
+        map.moveEnd();
+        assert.equal(fetch.calls.length, 2);
+    });
+
+    it('is that it failed, when the server says so, and nothing is drawn', async () => {
+        const { L, fetch, status } = setUp();
+
+        fetch.calls[0].answer({ message: 'Too many' }, { ok: false, status: 429 });
+        await tick();
+
+        assert.equal(status.textContent, options.messages.error);
+        assert.equal(L.markers.length, 0);
+    });
+
+    it('is that it failed, when the server says so even with a good body, and nothing is drawn', async () => {
+        const { L, fetch, status } = setUp();
+
+        fetch.calls[0].answer({ data: [place('A')], truncated: false }, { ok: false, status: 500 });
+        await tick();
+
+        assert.equal(status.textContent, options.messages.error);
+        assert.equal(L.markers.length, 0);
+    });
+
+    it('keeps the places that were drawn when the answer is not what was agreed', async () => {
+        const { L, fetch, map } = setUp();
+
+        await answer(fetch, { data: [place('A')], truncated: false });
+        map.moveEnd();
+        await answer(fetch, { surprise: true });
+
+        assert.equal(L.markers.filter((marker) => !marker.removed).length, 1);
+    });
+
+    it('is that it failed, when the answer is not what was agreed', async () => {
+        const { L, fetch, status } = setUp();
+
+        await answer(fetch, { surprise: true });
+
+        assert.equal(status.textContent, options.messages.error);
+        assert.equal(L.markers.length, 0);
+    });
+
+    it('is forgotten once a question is answered well, so an old failure does not stay', async () => {
+        const { fetch, status, map } = setUp();
+
+        fetch.calls[0].fail();
+        await tick();
+        map.moveEnd();
+        await answer(fetch, { data: [place('A')], truncated: false });
+
+        assert.equal(status.textContent, '');
+    });
+
+    it('keeps the places that were drawn when a later question fails', async () => {
+        const { L, fetch, map } = setUp();
+
+        await answer(fetch, { data: [place('A')], truncated: false });
+        map.moveEnd();
+        fetch.calls[1].fail();
+        await tick();
+
+        assert.equal(L.markers.filter((marker) => !marker.removed).length, 1);
+    });
+});

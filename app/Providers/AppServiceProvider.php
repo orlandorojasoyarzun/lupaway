@@ -42,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
         // Saving the settings asks for the current password to change the email, so every try counts, good or bad.
         RateLimiter::for('settings', fn (Request $request) => Limit::perMinute(5)->by($request->user()->id));
 
+        // The map of the home page asks again every time it is moved, and anyone can ask: the limit is by address.
+        RateLimiter::for('map', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
         Gate::define('moderate', fn (User $user) => $user->role->canModerate());
         Gate::define('administer', fn (User $user) => $user->role->canAdminister());
     }

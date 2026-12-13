@@ -1,17 +1,13 @@
 // The map where the person sees the place, touches it or drags the marker, and the latitude and the longitude follow.
 // Leaflet and the elements come from outside, so the behaviour can be checked without a browser (see tests/js).
 
+import { PIN } from './pin.js';
+
 // Close enough to see where a place is: a town and its streets, not the whole region.
 const CLOSE_ZOOM = 13;
 
 // Five decimals are about a metre, more than any place needs.
 const DECIMALS = 5;
-
-// A pin drawn here, so the images of Leaflet, which a bundler does not find, are not needed. It takes the colour of
-// the text around it, which app.css sets for each theme.
-const PIN = '<svg viewBox="0 0 24 32" width="32" height="42" aria-hidden="true" focusable="false">'
-    + '<path fill="currentColor" stroke="#fff" stroke-width="1.5" d="M12 1C6 1 1.5 5.6 1.5 11.5 1.5 19 12 31 12 31s10.5-12 10.5-19.5C22.5 5.6 18 1 12 1z"/>'
-    + '<circle cx="12" cy="11.5" r="4" fill="#fff"/></svg>';
 
 const toNumber = (field) => (field.value.trim() === '' ? Number.NaN : Number(field.value));
 
