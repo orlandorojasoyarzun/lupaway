@@ -26,6 +26,14 @@ class StorePlaceRequest extends FormRequest
             'services.*' => ['string', Rule::exists('services', 'slug')],
             'latitude' => ['required', 'numeric', 'between:'.config('places.bounds.south').','.config('places.bounds.north')],
             'longitude' => ['required', 'numeric', 'between:'.config('places.bounds.west').','.config('places.bounds.east')],
+            // "image" leaves out SVG, which can carry a script; "mimes" looks at what the file is, not at its name.
+            'photo' => ['bail', 'nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('places.photos.max_kb'), 'dimensions:'.implode(',', [
+                'min_width='.config('places.photos.min_width'),
+                'min_height='.config('places.photos.min_height'),
+                'max_width='.config('places.photos.max_width'),
+                'max_height='.config('places.photos.max_height'),
+            ])],
+            'remove_photo' => ['nullable', 'boolean'],
         ];
     }
 
@@ -38,6 +46,17 @@ class StorePlaceRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'photo.file' => __('places.create.photo_invalid'),
+            'photo.image' => __('places.create.photo_invalid'),
+            'photo.mimes' => __('places.create.photo_invalid'),
+            'photo.max' => __('places.create.photo_heavy', ['max' => config('places.photos.max_kb') / 1024]),
+            'photo.uploaded' => __('places.create.photo_heavy', ['max' => config('places.photos.max_kb') / 1024]),
+            'photo.dimensions' => __('places.create.photo_dimensions', [
+                'min_width' => config('places.photos.min_width'),
+                'min_height' => config('places.photos.min_height'),
+                'max_width' => config('places.photos.max_width'),
+                'max_height' => config('places.photos.max_height'),
+            ]),
             'latitude.between' => __('places.create.latitude_outside', ['min' => config('places.bounds.south'), 'max' => config('places.bounds.north')]),
             'longitude.between' => __('places.create.longitude_outside', ['min' => config('places.bounds.west'), 'max' => config('places.bounds.east')]),
         ];

@@ -169,6 +169,8 @@ return [
         'current_password' => 'current password',
         'old_password' => 'current password',
         'role' => 'role',
+        'photo' => 'photo',
+        'remove_photo' => 'remove photo',
         'reason' => 'reason',
         'comment' => 'comment',
         'new_password' => 'new password',

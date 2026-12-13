@@ -169,6 +169,8 @@ return [
         'current_password' => 'contraseña actual',
         'old_password' => 'contraseña actual',
         'role' => 'rol',
+        'photo' => 'foto',
+        'remove_photo' => 'quitar la foto',
         'reason' => 'motivo',
         'comment' => 'comentario',
         'new_password' => 'contraseña nueva',

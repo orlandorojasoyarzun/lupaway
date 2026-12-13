@@ -5,26 +5,41 @@ namespace App\Http\Controllers;
 use App\Enums\PlaceStatus;
 use App\Http\Requests\StorePlaceRequest;
 use App\Http\Requests\UpdatePlaceRequest;
+use App\Models\Place;
 use App\Models\Service;
+use App\Photos\PlacePhotos;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class PlaceController extends Controller
 {
     /**
      * A proposal always starts pending and owned by the person who sends it: neither is read from the request.
      */
-    public function store(StorePlaceRequest $request): RedirectResponse
+    public function store(StorePlaceRequest $request, PlacePhotos $photos): RedirectResponse
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($request, $data) {
-            $place = $request->user()->places()->create($data);
+        // The photo is written first: if it can not be read the person is told and nothing else happens. If the place
+        // can not be saved afterwards, the photo goes too, so no file is left that nothing points to.
+        $path = $request->hasFile('photo') ? $photos->store($request->file('photo')) : null;
 
-            $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
-        });
+        try {
+            DB::transaction(function () use ($request, $data, $path) {
+                $place = $request->user()->places()->make(Arr::except($data, ['photo', 'remove_photo']))->forceFill(['photo_path' => $path]);
+                $place->save();
+
+                $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
+            });
+        } catch (Throwable $error) {
+            $photos->delete($path);
+
+            throw $error;
+        }
 
         return redirect()->route('places.mine')->with('place_submitted', true);
     }
@@ -41,26 +56,50 @@ class PlaceController extends Controller
      * A place that a moderator already decided goes back to the queue, so what the public sees was always seen by one.
      * The owner, the slug and the status are never read from the request.
      */
-    public function update(UpdatePlaceRequest $request): RedirectResponse
+    public function update(UpdatePlaceRequest $request, PlacePhotos $photos): RedirectResponse
     {
         $place = $request->ownedPlace();
         $data = $request->validated();
         $backToReview = $place->status !== PlaceStatus::Pending;
 
-        DB::transaction(function () use ($place, $data) {
-            $place->fill($data)->forceFill([
-                'status' => PlaceStatus::Pending,
-                // A new decision will write these again; the old one must not be read as if it were about the new version.
-                'rejection_reason' => null,
-                'rejection_comment' => null,
-                'reviewed_by' => null,
-                'reviewed_at' => null,
-            ])->save();
+        // A new photo wins over asking to remove the old one. The old file goes only once the change is saved.
+        $old = $place->photo_path;
+        $new = $request->hasFile('photo') ? $photos->store($request->file('photo')) : null;
+        $kept = $new ?? ($request->boolean('remove_photo') ? null : $old);
 
-            $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
-        });
+        try {
+            DB::transaction(function () use ($place, $data, $kept) {
+                $this->saveChanges($place, Arr::except($data, ['photo', 'remove_photo']), $kept);
+            });
+        } catch (Throwable $error) {
+            $photos->delete($new);
+
+            throw $error;
+        }
+
+        if ($old !== $kept) {
+            $photos->delete($old);
+        }
 
         return redirect()->route('places.mine')->with('place_updated', $backToReview ? 'review' : 'saved');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function saveChanges(Place $place, array $data, ?string $photoPath): void
+    {
+        $place->fill($data)->forceFill([
+            'photo_path' => $photoPath,
+            'status' => PlaceStatus::Pending,
+            // A new decision will write these again; the old one must not be read as if it were about the new version.
+            'rejection_reason' => null,
+            'rejection_comment' => null,
+            'reviewed_by' => null,
+            'reviewed_at' => null,
+        ])->save();
+
+        $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
     }
 
     /**

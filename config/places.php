@@ -41,4 +41,27 @@ return [
         'max_zoom' => 19,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | The photo of a place
+    |--------------------------------------------------------------------------
+    |
+    | One photo, optional, kept on a private disk: what is not approved is not public, and it is served by a route that
+    | asks who is looking. It is rewritten when it comes in (WebP, the longest side no longer than max_side), which
+    | also drops what the phone wrote in it, such as where it was taken. The limits are in kilobytes and pixels.
+    |
+    */
+
+    'photos' => [
+        'disk' => 'local',
+        'directory' => 'place-photos',
+        'max_kb' => 5120,
+        'max_side' => 1600,
+        'quality' => 82,
+        'min_width' => 400,
+        'min_height' => 300,
+        'max_width' => 8000,
+        'max_height' => 8000,
+    ],
+
 ];

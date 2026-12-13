@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { setUpFilePicker } from './file-picker.js';
 import { setUpLocate } from './locate.js';
 import { setUpMap } from './map.js';
 import { setUpMenu } from './menu.js';
@@ -65,4 +66,10 @@ if (placesMap) {
             messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty },
         },
     });
+}
+
+const photoName = document.getElementById('photo-name');
+
+if (photoName) {
+    setUpFilePicker({ input: document.getElementById('photo'), status: photoName, none: photoName.dataset.none });
 }
