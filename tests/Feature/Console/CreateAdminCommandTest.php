@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\PendingCommand;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 
 const STRONG_PASSWORD = 'a-brand-new-long-password-7';
@@ -11,7 +12,7 @@ const STRONG_PASSWORD = 'a-brand-new-long-password-7';
 /**
  * @param  array<string, string>  $answers
  */
-function createAdmin(array $answers = []): Illuminate\Testing\PendingCommand
+function createAdmin(array $answers = []): PendingCommand
 {
     // The breach service answers with the hash suffixes known to be leaked; none by default.
     Http::fake(['api.pwnedpasswords.com/range/*' => Http::response($answers['breaches'] ?? '')]);
@@ -114,11 +115,11 @@ it('does not accept the password as a command line option', function () {
     $this->artisan('lupaway:create-admin', ['--password' => STRONG_PASSWORD]);
 })->throws(InvalidOptionException::class);
 
-it('is the only way in: no web route can create or change an admin', function () {
+it('is the way to the first administrator: on the web only an administrator can change a role, through one route', function () {
     $writes = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route) => array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']))
-        ->filter(fn ($route) => str_contains($route->uri(), 'admin') || str_contains($route->uri(), 'role'))
-        ->map(fn ($route) => $route->uri());
+        ->filter(fn ($route) => str_contains($route->uri(), 'admin') || str_contains($route->uri(), 'role'));
 
-    expect($writes)->toBeEmpty();
+    expect($writes->map->uri()->values()->all())->toBe(['admin/users/{user}/role'])
+        ->and($writes->first()->gatherMiddleware())->toContain('auth', 'verified', 'can:administer', 'can:changeRole,user');
 });

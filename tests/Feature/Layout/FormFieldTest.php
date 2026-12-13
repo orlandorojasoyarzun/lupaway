@@ -109,6 +109,23 @@ describe('the select of a form', function () {
             ->and($html)->toContain('text-content-muted');
     });
 
+    it('asks to choose with an empty first option when it has a placeholder', function () {
+        expect(renderedSelect())->toMatch('#<option value="">Choose</option>#');
+    });
+
+    it('has no empty option when it has no placeholder, as when the person already has a value', function () {
+        Route::middleware('web')->get('/select-without-placeholder', fn () => Blade::render(
+            '<x-form.select name="kind" label="Kind" :options="$options" value="a" />',
+            ['options' => ['a' => 'A', 'b' => 'B']],
+        ));
+
+        $html = test()->get('/select-without-placeholder')->getContent();
+
+        expect($html)->not->toContain('value=""')
+            ->and($html)->toMatch('#<option value="a"\s+selected\s*>\s*A#')
+            ->and(substr_count($html, '<option'))->toBe(2);
+    });
+
     it('lets the click go through the arrow to the select', function () {
         expect(renderedSelect())->toMatch('/<svg[^>]*pointer-events-none/')
             ->and(renderedSelect())->toMatch('/<svg[^>]*aria-hidden="true"/');

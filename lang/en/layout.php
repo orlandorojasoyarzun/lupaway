@@ -13,6 +13,7 @@ return [
     'account_menu' => 'Account menu',
     'home' => 'Home',
     'back_to_home' => 'Back to home',
+    'administration' => 'Administration',
     'moderation' => 'Moderation',
     'my_places' => 'My places',
     'propose_place' => 'Propose a place',

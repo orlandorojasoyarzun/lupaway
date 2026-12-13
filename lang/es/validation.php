@@ -168,6 +168,7 @@ return [
         'email' => 'correo electrónico',
         'current_password' => 'contraseña actual',
         'old_password' => 'contraseña actual',
+        'role' => 'rol',
         'reason' => 'motivo',
         'comment' => 'comentario',
         'new_password' => 'contraseña nueva',

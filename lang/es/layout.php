@@ -14,6 +14,7 @@ return [
     'account_menu' => 'Menú de la cuenta',
     'home' => 'Inicio',
     'back_to_home' => 'Volver al inicio',
+    'administration' => 'Administración',
     'moderation' => 'Moderación',
     'my_places' => 'Mis lugares',
     'propose_place' => 'Proponer un lugar',

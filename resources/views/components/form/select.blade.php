@@ -1,4 +1,4 @@
-@props(['name', 'label', 'placeholder', 'options', 'value' => null])
+@props(['name', 'label', 'placeholder' => null, 'options', 'value' => null])
 
 @php
     $hasError = $errors->has($name);
@@ -7,12 +7,15 @@
 
 <div>
     <label for="{{ $name }}" class="block text-sm font-medium">{{ $label }}</label>
-    {{-- The first option is not a value: it asks the person to choose, so nothing is picked by accident. --}}
+    {{-- With a placeholder the first option is not a value: it asks the person to choose, so nothing is picked by accident.
+         Without one, the field already has a value to start from. --}}
     <div class="relative mt-1">
     <select id="{{ $name }}" name="{{ $name }}" required
         @if ($hasError) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
         class="block min-h-11 w-full appearance-none rounded border {{ $hasError ? 'border-danger' : 'border-field-border' }} bg-card ps-3 pe-10 text-content focus-visible:outline-2 focus-visible:outline-accent">
-        <option value="">{{ $placeholder }}</option>
+        @if ($placeholder !== null)
+            <option value="">{{ $placeholder }}</option>
+        @endif
         @foreach ($options as $optionValue => $optionLabel)
             <option value="{{ $optionValue }}" @selected($selected === (string) $optionValue)>{{ $optionLabel }}</option>
         @endforeach

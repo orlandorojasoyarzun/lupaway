@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
@@ -30,7 +31,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/my-places', [PlaceController::class, 'mine'])->name('places.mine');
     Route::post('/places', [PlaceController::class, 'store'])->middleware('throttle:places')->name('places.store');
 
-    // Placeholder area, to be replaced by the real admin panel.
     Route::middleware('can:moderate')->group(function () {
         Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
         Route::get('/moderation/places', [ModerationController::class, 'places'])->name('moderation.places');
@@ -40,5 +40,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/moderation/places/{place}/reopen', [ModerationController::class, 'reopen'])->middleware('can:decide,place')->name('moderation.reopen');
     });
 
-    Route::get('/admin', fn () => 'Administration')->middleware('can:administer');
+    Route::middleware('can:administer')->group(function () {
+        Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+        Route::get('/admin/users/{user}', [AdminController::class, 'show'])->name('admin.users.show');
+        Route::put('/admin/users/{user}/role', [AdminController::class, 'updateRole'])->middleware('can:changeRole,user')->name('admin.users.role');
+    });
 });

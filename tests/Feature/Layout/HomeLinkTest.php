@@ -58,18 +58,13 @@ describe('the link', function () {
 });
 
 describe('the page where the person is', function () {
-    it('is marked on the home page, for everyone', function (bool $loggedIn) {
-        if ($loggedIn) {
-            test()->actingAs(User::factory()->create());
-        }
+    it('is marked on the home page, for someone who is logged in', function () {
+        test()->actingAs(User::factory()->create());
 
         preg_match('#<nav\b.*?</nav>#s', test()->get('/')->getContent(), $nav);
 
         expect(homeLink($nav[0], 'en'))->toContain('aria-current="page"');
-    })->with([
-        'logged out' => [false],
-        'logged in' => [true],
-    ]);
+    });
 
     it('is marked with bold letters, as the pages of the menu, and not with an underline, which is what the mouse shows', function () {
         $link = homeLink(homeLinkNav(), 'es');
@@ -85,6 +80,30 @@ describe('the page where the person is', function () {
         preg_match('#<nav\b.*?</nav>#s', test()->get('/my-places')->getContent(), $nav);
 
         expect(homeLink($nav[0], 'en'))->not->toContain('aria-current');
+    });
+});
+
+describe('the home page for someone who is not logged in', function () {
+    it('has no link home, because they are already there: only the buttons to log in and to sign up', function (string $locale) {
+        preg_match('#<nav\b.*?</nav>#s', test()->withHeaders(['Accept-Language' => $locale])->get('/')->getContent(), $nav);
+
+        expect(homeLink($nav[0], $locale))->toBeNull()
+            ->and($nav[0])->toContain('href="'.route('login').'"')
+            ->and($nav[0])->toContain('href="'.route('register').'"');
+    })->with(['es', 'en']);
+
+    it('has the link home on the other pages, where it is a way back', function (string $path) {
+        preg_match('#<nav\b.*?</nav>#s', test()->withHeaders(['Accept-Language' => 'es'])->get($path)->getContent(), $nav);
+
+        expect(homeLink($nav[0], 'es'))->not->toBeNull();
+    })->with(['/login', '/register']);
+
+    it('keeps the link home for someone who is logged in, on the home page too', function () {
+        test()->actingAs(User::factory()->create());
+
+        preg_match('#<nav\b.*?</nav>#s', test()->withHeaders(['Accept-Language' => 'es'])->get('/')->getContent(), $nav);
+
+        expect(homeLink($nav[0], 'es'))->not->toBeNull();
     });
 });
 

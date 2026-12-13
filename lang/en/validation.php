@@ -168,6 +168,7 @@ return [
         'email' => 'email address',
         'current_password' => 'current password',
         'old_password' => 'current password',
+        'role' => 'role',
         'reason' => 'reason',
         'comment' => 'comment',
         'new_password' => 'new password',
