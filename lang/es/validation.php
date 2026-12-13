@@ -168,6 +168,8 @@ return [
         'email' => 'correo electrónico',
         'current_password' => 'contraseña actual',
         'old_password' => 'contraseña actual',
+        'reason' => 'motivo',
+        'comment' => 'comentario',
         'new_password' => 'contraseña nueva',
         'new_password_confirmation' => 'repetición de la contraseña nueva',
         'password' => 'contraseña',

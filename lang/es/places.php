@@ -27,12 +27,14 @@ return [
     'edit' => [
         'title' => 'Editar lugar',
         'submit' => 'Guardar cambios',
+        'rejected_hint' => 'Corrige lo que indica y guarda los cambios: el lugar volverá a la cola de revisión.',
     ],
     'mine' => [
         'title' => 'Mis lugares',
         'empty' => 'Todavía no has propuesto ningún lugar.',
         'propose' => 'Proponer un lugar',
         'edit' => 'Editar',
+        'rejected_because' => 'Motivo del rechazo: :reason',
         'edit_label' => 'Editar :name',
         'updated' => 'Guardamos los cambios.',
         'updated_for_review' => 'Guardamos los cambios. Un moderador volverá a revisar el lugar antes de publicarlo.',

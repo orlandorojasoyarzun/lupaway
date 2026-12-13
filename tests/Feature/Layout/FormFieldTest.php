@@ -88,3 +88,29 @@ describe('the edge of a field', function () {
         expect(fieldWithErrors([]))->not->toMatch('#<input\b[^>]*\btext-content-muted\b#');
     });
 });
+
+describe('the select of a form', function () {
+    function renderedSelect(): string
+    {
+        Route::middleware('web')->get('/select-under-test', fn () => Blade::render(
+            '<x-form.select name="kind" label="Kind" placeholder="Choose" :options="$options" />',
+            ['options' => ['a' => 'A']],
+        ));
+
+        return test()->get('/select-under-test')->getContent();
+    }
+
+    it('draws its own arrow, so it looks the same in every browser and has room from the edge', function () {
+        $html = renderedSelect();
+
+        expect($html)->toContain('appearance-none')
+            ->and($html)->toContain('pe-10')
+            ->and($html)->toContain('<svg')
+            ->and($html)->toContain('text-content-muted');
+    });
+
+    it('lets the click go through the arrow to the select', function () {
+        expect(renderedSelect())->toMatch('/<svg[^>]*pointer-events-none/')
+            ->and(renderedSelect())->toMatch('/<svg[^>]*aria-hidden="true"/');
+    });
+});

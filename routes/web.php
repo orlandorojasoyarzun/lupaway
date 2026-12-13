@@ -30,6 +30,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('can:moderate')->group(function () {
         Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
         Route::get('/moderation/places/{place}', [ModerationController::class, 'show'])->name('moderation.show');
+        Route::post('/moderation/places/{place}/approve', [ModerationController::class, 'approve'])->middleware('can:decide,place')->name('moderation.approve');
+        Route::post('/moderation/places/{place}/reject', [ModerationController::class, 'reject'])->middleware('can:decide,place')->name('moderation.reject');
     });
 
     Route::get('/admin', fn () => 'Administration')->middleware('can:administer');

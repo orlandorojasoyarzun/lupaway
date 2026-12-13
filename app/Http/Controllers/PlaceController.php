@@ -48,7 +48,14 @@ class PlaceController extends Controller
         $backToReview = $place->status !== PlaceStatus::Pending;
 
         DB::transaction(function () use ($place, $data) {
-            $place->fill($data)->forceFill(['status' => PlaceStatus::Pending])->save();
+            $place->fill($data)->forceFill([
+                'status' => PlaceStatus::Pending,
+                // A new decision will write these again; the old one must not be read as if it were about the new version.
+                'rejection_reason' => null,
+                'rejection_comment' => null,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ])->save();
 
             $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
         });

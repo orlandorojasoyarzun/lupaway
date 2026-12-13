@@ -3,6 +3,12 @@
         <x-back-link />
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ __('moderation.title') }}</h1>
 
+        @foreach (['moderation_approved' => 'moderation.approved', 'moderation_rejected' => 'moderation.rejected'] as $flash => $text)
+            @if (session($flash))
+                <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __($text, ['name' => session($flash)]) }}</p>
+            @endif
+        @endforeach
+
         @if ($total > 0)
             <p class="mt-4 text-sm text-content-muted">{{ trans_choice('moderation.pending_count', $total, ['count' => $total]) }}</p>
 

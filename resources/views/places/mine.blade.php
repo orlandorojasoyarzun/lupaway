@@ -21,6 +21,12 @@
                             <span>{{ $place->type->label() }}</span>
                             <span class="font-medium text-accent">{{ $place->status->label() }}</span>
                         </span>
+                        @if ($place->status === \App\Enums\PlaceStatus::Rejected && $place->rejection_reason)
+                            <p class="mt-2 text-sm">{{ __('places.mine.rejected_because', ['reason' => $place->rejection_reason->label()]) }}</p>
+                            @if ($place->rejection_comment)
+                                <p class="mt-1 whitespace-pre-line text-sm text-content-muted">{{ $place->rejection_comment }}</p>
+                            @endif
+                        @endif
                         <a href="{{ route('places.edit', $place) }}" aria-label="{{ __('places.mine.edit_label', ['name' => $place->name]) }}"
                             class="mt-2 inline-flex min-h-11 items-center rounded text-sm font-medium text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-accent">{{ __('places.mine.edit') }}</a>
                     </li>

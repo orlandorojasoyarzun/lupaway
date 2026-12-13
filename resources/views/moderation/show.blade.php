@@ -3,6 +3,8 @@
         <x-back-link :href="route('moderation.index')" :label="__('moderation.back_to_queue')" />
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ $place->name }}</h1>
 
+        <x-form.error name="decision" />
+
         <dl class="mt-6 space-y-4 text-sm">
             <div>
                 <dt class="font-medium">{{ __('moderation.show.status') }}</dt>
@@ -43,5 +45,44 @@
                 </dd>
             </div>
         </dl>
+
+        @if ($place->status === \App\Enums\PlaceStatus::Pending)
+            @if (auth()->user()->can('decide', $place))
+                <div class="mt-8 space-y-6 border-t border-line pt-6">
+                    <form method="POST" action="{{ route('moderation.approve', $place) }}">
+                        @csrf
+                        <button type="submit" class="min-h-11 w-full rounded bg-accent px-4 font-medium text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                            {{ __('moderation.approve') }}
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('moderation.reject', $place) }}" class="space-y-5">
+                        @csrf
+
+                        <x-form.select name="reason" :label="__('moderation.reason')" :placeholder="__('moderation.reason_placeholder')" :options="\App\Enums\RejectionReason::options()" />
+
+                        <x-form.textarea name="comment" rows="3" maxlength="500" :required="false" :label="__('moderation.comment')" :hint="__('moderation.comment_hint')" />
+
+                        <button type="submit" class="min-h-11 w-full rounded border border-danger px-4 font-medium text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">
+                            {{ __('moderation.reject') }}
+                        </button>
+                    </form>
+                </div>
+            @elseif ($place->user_id === auth()->id())
+                <p role="note" class="mt-8 rounded border border-line bg-card px-3 py-3 text-sm text-content-muted">{{ __('moderation.own_place') }}</p>
+            @endif
+        @elseif ($place->reviewed_at)
+            <div class="mt-8 space-y-3 border-t border-line pt-6 text-sm">
+                <p>{{ __('moderation.decided_by', ['name' => $place->reviewer?->name ?? __('moderation.no_owner'), 'date' => $place->reviewed_at->locale(app()->getLocale())->isoFormat('LL')]) }}</p>
+
+                @if ($place->rejection_reason)
+                    <p><span class="font-medium">{{ __('moderation.reason') }}:</span> {{ $place->rejection_reason->label() }}</p>
+
+                    @if ($place->rejection_comment)
+                        <p class="whitespace-pre-line text-content-muted">{{ $place->rejection_comment }}</p>
+                    @endif
+                @endif
+            </div>
+        @endif
     </section>
 </x-layouts.app>

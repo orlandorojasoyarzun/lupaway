@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PlaceStatus;
 use App\Enums\PlaceType;
+use App\Enums\RejectionReason;
 use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-// status is not listed: only moderation changes it, never a form.
+// status and what a moderator decided are not listed: only moderation changes them, never a form.
 #[Fillable(['name', 'description', 'type', 'latitude', 'longitude'])]
 class Place extends Model
 {
@@ -62,6 +63,8 @@ class Place extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'status' => PlaceStatus::class,
+            'rejection_reason' => RejectionReason::class,
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -123,6 +126,16 @@ class Place extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * The moderator who decided, or nobody when their account was deleted.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     /**

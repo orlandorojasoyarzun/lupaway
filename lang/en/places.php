@@ -27,12 +27,14 @@ return [
     'edit' => [
         'title' => 'Edit place',
         'submit' => 'Save changes',
+        'rejected_hint' => 'Fix what it says and save the changes: the place will go back to the review queue.',
     ],
     'mine' => [
         'title' => 'My places',
         'empty' => 'You have not suggested any place yet.',
         'propose' => 'Propose a place',
         'edit' => 'Edit',
+        'rejected_because' => 'Reason for the rejection: :reason',
         'edit_label' => 'Edit :name',
         'updated' => 'Your changes were saved.',
         'updated_for_review' => 'Your changes were saved. A moderator will review the place again before it is published.',

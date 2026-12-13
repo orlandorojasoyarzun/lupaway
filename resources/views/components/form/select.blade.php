@@ -8,13 +8,20 @@
 <div>
     <label for="{{ $name }}" class="block text-sm font-medium">{{ $label }}</label>
     {{-- The first option is not a value: it asks the person to choose, so nothing is picked by accident. --}}
+    <div class="relative mt-1">
     <select id="{{ $name }}" name="{{ $name }}" required
         @if ($hasError) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
-        class="mt-1 block min-h-11 w-full rounded border {{ $hasError ? 'border-danger' : 'border-field-border' }} bg-card px-3 text-content focus-visible:outline-2 focus-visible:outline-accent">
+        class="block min-h-11 w-full appearance-none rounded border {{ $hasError ? 'border-danger' : 'border-field-border' }} bg-card ps-3 pe-10 text-content focus-visible:outline-2 focus-visible:outline-accent">
         <option value="">{{ $placeholder }}</option>
         @foreach ($options as $optionValue => $optionLabel)
             <option value="{{ $optionValue }}" @selected($selected === (string) $optionValue)>{{ $optionLabel }}</option>
         @endforeach
     </select>
+    {{-- The arrow of the browser is small and sticks to the edge; this one is ours and lets the click through. --}}
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+        class="pointer-events-none absolute end-3 top-1/2 size-5 -translate-y-1/2 text-content-muted">
+        <path d="m5 7.5 5 5 5-5" />
+    </svg>
+    </div>
     <x-form.error :name="$name" />
 </div>

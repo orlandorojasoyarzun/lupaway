@@ -168,6 +168,8 @@ return [
         'email' => 'email address',
         'current_password' => 'current password',
         'old_password' => 'current password',
+        'reason' => 'reason',
+        'comment' => 'comment',
         'new_password' => 'new password',
         'new_password_confirmation' => 'repetition of the new password',
         'password' => 'password',
