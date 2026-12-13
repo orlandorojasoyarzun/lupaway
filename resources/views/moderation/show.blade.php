@@ -84,5 +84,14 @@
                 @endif
             </div>
         @endif
+
+        @if ($place->status !== \App\Enums\PlaceStatus::Pending && auth()->user()->can('decide', $place))
+            <form method="POST" action="{{ route('moderation.reopen', $place) }}" class="mt-8 border-t border-line pt-6">
+                @csrf
+                <button type="submit" class="min-h-11 w-full rounded border border-line px-4 font-medium hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    {{ __('moderation.reopen') }}
+                </button>
+            </form>
+        @endif
     </section>
 </x-layouts.app>

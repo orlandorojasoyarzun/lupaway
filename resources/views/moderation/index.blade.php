@@ -3,6 +3,9 @@
         <x-back-link />
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ __('moderation.title') }}</h1>
 
+        <a href="{{ route('moderation.places') }}"
+            class="mt-2 inline-flex min-h-11 items-center rounded text-sm font-medium text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-accent">{{ __('moderation.all_places_link') }}</a>
+
         @foreach (['moderation_approved' => 'moderation.approved', 'moderation_rejected' => 'moderation.rejected'] as $flash => $text)
             @if (session($flash))
                 <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __($text, ['name' => session($flash)]) }}</p>
