@@ -239,6 +239,10 @@ describe('a good change of the name', function () {
         'English browser' => ['en', 'en'],
     ]);
 
+    it('says it in the section of the profile and not in the one of the password', function () {
+        test()->followRedirects(updateProfile(profileUser(), profileChange(), 'en'))->assertDontSeeText(trans('settings.password.saved', [], 'en'));
+    });
+
     it('does not say that it was saved when nothing was sent', function () {
         settingsPage(browser: 'en')->assertDontSeeText(trans('settings.profile.saved', [], 'en'));
     });
@@ -316,6 +320,9 @@ describe('a good change of the email', function () {
         updateProfile(profileUser(), profileChange(['email' => 'ana.nueva@example.com', 'current_password' => 'not-the-password']), $browser)
             ->assertSessionHasErrors(['current_password' => trans('validation.current_password', [], $locale)]);
 
+        // Another person is another session: one session keeps the password of the person who opened it.
+        test()->flushSession();
+
         updateProfile(profileUser(['email' => 'other@example.com']), profileChange(['email' => 'ana.nueva@example.com']), $browser)
             ->assertSessionHasErrors(['current_password' => trans('validation.required', ['attribute' => trans('validation.attributes.current_password', [], $locale)], $locale)]);
     })->with([
@@ -381,6 +388,14 @@ describe('a bad change', function () {
     it('is refused when the fields come as something else than text', function (string $field) {
         updateProfile(profileUser(), profileChange([$field => ['x']]))->assertSessionHasErrors($field);
     })->with(['name', 'email']);
+
+    it('is refused, and does not break, when the current password comes as something else than text', function () {
+        $user = profileUser();
+
+        updateProfile($user, profileChange(['email' => 'ana.nueva@example.com', 'current_password' => ['x']]))->assertSessionHasErrors('current_password');
+
+        expect($user->fresh()->email)->toBe('ana@example.com');
+    });
 
     it('accepts the longest name that the form allows', function () {
         $user = profileUser();

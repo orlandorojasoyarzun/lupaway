@@ -14,4 +14,12 @@ return [
         'unverified' => 'You have not confirmed :email yet. Open the link we sent you to suggest and edit places.',
         'resend' => 'Send the link again',
     ],
+    'password' => [
+        'title' => 'Password',
+        'old_password' => 'Current password',
+        'new_password' => 'New password',
+        'new_password_confirmation' => 'Repeat the new password',
+        'submit' => 'Change password',
+        'saved' => 'Your password was changed and your session was closed on all other devices.',
+    ],
 ];

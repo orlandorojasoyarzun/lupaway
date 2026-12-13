@@ -35,7 +35,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 Rule::unique('users')->ignore($user->id),
             ],
 
-            'current_password' => $changesEmail ? ['required', 'string', 'current_password:web'] : [],
+            'current_password' => $changesEmail ? ['bail', 'required', 'string', 'current_password:web'] : [],
         ])->validate();
 
         if ($input['email'] !== $user->email &&

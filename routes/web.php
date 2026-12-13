@@ -14,6 +14,7 @@ Route::post('/theme', ThemeController::class)->name('theme.update');
 // The settings need a session but not a verified email: that is where a mistake in the email is mended.
 Route::middleware('auth')->group(function () {
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
+    Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:settings')->name('settings.password.update');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->middleware('throttle:settings')->name('settings.profile.update');
 });
 

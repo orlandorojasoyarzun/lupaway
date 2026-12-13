@@ -1,11 +1,12 @@
 <x-layouts.app :title="__('settings.title')">
     <section class="mx-auto w-full max-w-xl py-4 sm:py-8">
+        <x-back-link />
         <h1 class="text-2xl font-semibold text-accent sm:text-3xl">{{ __('settings.title') }}</h1>
 
         <section class="mt-6">
             <h2 class="text-xl font-semibold">{{ __('settings.profile.title') }}</h2>
 
-            @if (session('settings_saved'))
+            @if (in_array(session('settings_saved'), ['profile', 'email'], true))
                 <p role="status" class="mt-4 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">
                     {{ session('settings_saved') === 'email' ? __('settings.profile.saved_email', ['email' => $user->email]) : __('settings.profile.saved') }}
                 </p>
@@ -41,6 +42,29 @@
 
                 <button type="submit" class="min-h-11 w-full rounded bg-accent px-4 font-medium text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                     {{ __('settings.profile.submit') }}
+                </button>
+            </form>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-xl font-semibold">{{ __('settings.password.title') }}</h2>
+
+            @if (session('settings_saved') === 'password')
+                <p role="status" class="mt-4 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __('settings.password.saved') }}</p>
+            @endif
+
+            <form method="POST" action="{{ route('settings.password.update') }}" class="mt-4 space-y-5">
+                @csrf
+                @method('PUT')
+
+                <x-form.field name="old_password" type="password" autocomplete="current-password" :label="__('settings.password.old_password')" />
+
+                <x-form.field name="new_password" type="password" autocomplete="new-password" :label="__('settings.password.new_password')" :hint="__('account.register.password_hint', ['min' => 12])" />
+
+                <x-form.field name="new_password_confirmation" type="password" autocomplete="new-password" :label="__('settings.password.new_password_confirmation')" />
+
+                <button type="submit" class="min-h-11 w-full rounded bg-accent px-4 font-medium text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    {{ __('settings.password.submit') }}
                 </button>
             </form>
         </section>

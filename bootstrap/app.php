@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
         ]);
 
+        // A session remembers the password it was opened with, so changing it closes the other ones.
+        $middleware->authenticateSessions();
+
         // " en " and " dark " must be refused, not quietly turned into "en" and "dark".
         $middleware->trimStrings(except: ['locale', 'theme']);
     })

@@ -14,4 +14,12 @@ return [
         'unverified' => 'Todavía no confirmaste :email. Abre el enlace que te enviamos para poder proponer y editar lugares.',
         'resend' => 'Enviar el enlace otra vez',
     ],
+    'password' => [
+        'title' => 'Contraseña',
+        'old_password' => 'Contraseña actual',
+        'new_password' => 'Contraseña nueva',
+        'new_password_confirmation' => 'Repite la contraseña nueva',
+        'submit' => 'Cambiar contraseña',
+        'saved' => 'Cambiamos tu contraseña y cerramos tu sesión en los demás dispositivos.',
+    ],
 ];
