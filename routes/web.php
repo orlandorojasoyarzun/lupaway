@@ -12,6 +12,8 @@ Route::post('/theme', ThemeController::class)->name('theme.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/places/create', 'places.create')->name('places.create');
+    Route::get('/places/{place}/edit', [PlaceController::class, 'edit'])->name('places.edit');
+    Route::put('/places/{place}', [PlaceController::class, 'update'])->middleware('throttle:places')->name('places.update');
     Route::get('/my-places', [PlaceController::class, 'mine'])->name('places.mine');
     Route::post('/places', [PlaceController::class, 'store'])->middleware('throttle:places')->name('places.store');
 

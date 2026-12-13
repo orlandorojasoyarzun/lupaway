@@ -24,10 +24,18 @@ return [
         'latitude_outside' => 'La latitud debe estar en Chile, entre :min y :max. Revisa que no la hayas intercambiado con la longitud y que lleve su signo.',
         'longitude_outside' => 'La longitud debe estar en Chile, entre :min y :max. Revisa que no la hayas intercambiado con la latitud y que lleve su signo.',
     ],
+    'edit' => [
+        'title' => 'Editar lugar',
+        'submit' => 'Guardar cambios',
+    ],
     'mine' => [
         'title' => 'Mis lugares',
         'empty' => 'Todavía no has propuesto ningún lugar.',
         'propose' => 'Proponer un lugar',
+        'edit' => 'Editar',
+        'edit_label' => 'Editar :name',
+        'updated' => 'Guardamos los cambios.',
+        'updated_for_review' => 'Guardamos los cambios. Un moderador volverá a revisar el lugar antes de publicarlo.',
         'submitted' => 'Gracias. Recibimos tu propuesta y un moderador la revisará antes de publicarla.',
     ],
 ];

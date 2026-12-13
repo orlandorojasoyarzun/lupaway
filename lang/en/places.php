@@ -24,10 +24,18 @@ return [
         'latitude_outside' => 'The latitude must be in Chile, between :min and :max. Check that it is not swapped with the longitude and that it has its sign.',
         'longitude_outside' => 'The longitude must be in Chile, between :min and :max. Check that it is not swapped with the latitude and that it has its sign.',
     ],
+    'edit' => [
+        'title' => 'Edit place',
+        'submit' => 'Save changes',
+    ],
     'mine' => [
         'title' => 'My places',
         'empty' => 'You have not suggested any place yet.',
         'propose' => 'Propose a place',
+        'edit' => 'Edit',
+        'edit_label' => 'Edit :name',
+        'updated' => 'Your changes were saved.',
+        'updated_for_review' => 'Your changes were saved. A moderator will review the place again before it is published.',
         'submitted' => 'Thank you. We received your suggestion and a moderator will review it before it is published.',
     ],
 ];

@@ -6,6 +6,10 @@
             <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __('places.mine.submitted') }}</p>
         @endif
 
+        @if (session('place_updated'))
+            <p role="status" class="mt-6 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ session('place_updated') === 'review' ? __('places.mine.updated_for_review') : __('places.mine.updated') }}</p>
+        @endif
+
         @forelse ($places as $place)
             @if ($loop->first)
                 <ul class="mt-6 space-y-3">
@@ -16,6 +20,8 @@
                             <span>{{ $place->type->label() }}</span>
                             <span class="font-medium text-accent">{{ $place->status->label() }}</span>
                         </span>
+                        <a href="{{ route('places.edit', $place) }}" aria-label="{{ __('places.mine.edit_label', ['name' => $place->name]) }}"
+                            class="mt-2 inline-flex min-h-11 items-center rounded text-sm font-medium text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-accent">{{ __('places.mine.edit') }}</a>
                     </li>
             @if ($loop->last)
                 </ul>
