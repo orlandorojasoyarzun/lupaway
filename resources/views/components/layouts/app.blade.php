@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null])
+@props(['title' => null, 'description' => null, 'fit' => false])
 <!DOCTYPE html>
 @php($theme = \App\Enums\Theme::current())
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"@if ($theme) data-theme="{{ $theme->value }}"@endif>
@@ -25,7 +25,7 @@
         @endif
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-page text-content antialiased">
+    <body class="flex {{ $fit ? 'h-dvh' : 'min-h-screen' }} flex-col bg-page text-content antialiased">
         <a href="#main-content"
             class="sr-only rounded bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
         >
@@ -154,7 +154,7 @@
             </div>
         </header>
 
-        <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 {{ $fit ? 'flex flex-col gap-4 py-4 sm:gap-6 sm:py-6' : 'py-8' }}">
             {{ $slot }}
         </main>
 

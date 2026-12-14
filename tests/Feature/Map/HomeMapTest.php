@@ -90,6 +90,14 @@ describe('the way to propose a place', function () {
         expect(homeMain($browser))->toMatch('#<a\b[^>]*href="'.preg_quote(route('places.create'), '#').'"[^>]*>\s*'.preg_quote($text, '#').'#');
     })->with([['es', 'Proponer un lugar'], ['en', 'Propose a place']]);
 
+    it('is under the map, not over it', function () {
+        $main = homeMain();
+        $link = strpos($main, 'href="'.route('places.create').'"');
+
+        expect($link)->not->toBeFalse()
+            ->and($link)->toBeGreaterThan(strpos($main, 'id="places-map-canvas"'));
+    });
+
     it('leads someone who is not logged in to log in, and then to the form', function () {
         $user = User::factory()->create(['password' => 'a-long-enough-password-12']);
 
@@ -97,6 +105,39 @@ describe('the way to propose a place', function () {
 
         test()->post(route('login'), ['email' => $user->email, 'password' => 'a-long-enough-password-12'])
             ->assertRedirect(route('places.create'));
+    });
+});
+
+describe('the fit of the page to the screen', function () {
+    function homeTag(string $tag, string $uri = '/'): string
+    {
+        preg_match('#<'.$tag.'\b[^>]*>#', test()->get($uri)->getContent(), $found);
+
+        return $found[0] ?? '';
+    }
+
+    it('is one screen high, so the headline, the map and the button are seen with no scroll', function () {
+        expect(homeTag('body'))->toMatch('#class="[^"]*\bh-dvh\b#')
+            ->and(homeTag('body'))->not->toContain('min-h-screen')
+            ->and(homeTag('main'))->toMatch('#class="[^"]*\bflex\b[^"]*\bflex-col\b#');
+    });
+
+    it('lets the map take the height that is left, and not a fixed share of the window', function () {
+        expect(homeMain())->toMatch('#<div\b(?=[^>]*id="places-map-canvas")(?=[^>]*\bflex-1\b)(?=[^>]*\bmin-h-64\b)[^>]*>#')
+            ->and(homeMain())->not->toContain('h-[65vh]');
+    });
+
+    it('keeps the headline, the map and the button at the same distance: the message of the map is under it and takes no room while it is empty', function () {
+        $main = homeMain();
+
+        expect(strpos($main, 'id="places-map-status"'))->toBeGreaterThan(strpos($main, 'id="places-map-canvas"'))
+            ->and($main)->toMatch('#<p\b(?=[^>]*id="places-map-status")[^>]*>#')
+            ->and($main)->not->toMatch('#<p\b(?=[^>]*id="places-map-status")[^>]*\b(min-h-\d+|mb-\d+)\b[^>]*>#');
+    });
+
+    it('keeps the other pages growing with their content, as they did', function () {
+        expect(homeTag('body', '/login'))->toMatch('#class="[^"]*\bmin-h-screen\b#')
+            ->and(homeTag('body', '/login'))->not->toContain('h-dvh');
     });
 });
 
