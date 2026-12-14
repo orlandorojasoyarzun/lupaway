@@ -63,7 +63,7 @@ if (placesMap) {
             center: [Number(placesMap.dataset.centerLatitude), Number(placesMap.dataset.centerLongitude)],
             zoom: Number(placesMap.dataset.zoom),
             maxZoom: Number(placesMap.dataset.maxZoom),
-            messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty },
+            messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty, view: placesMap.dataset.view },
         },
     });
 }

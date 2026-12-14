@@ -20,7 +20,8 @@
         data-max-zoom="{{ config('places.map.max_zoom') }}"
         data-error="{{ __('home.map_error') }}"
         data-truncated="{{ __('home.map_truncated') }}"
-        data-empty="{{ __('home.map_empty') }}">
+        data-empty="{{ __('home.map_empty') }}"
+        data-view="{{ __('home.map_view') }}">
         <p id="places-map-status" role="status" class="mb-2 min-h-5 text-sm text-content-muted"></p>
         {{-- isolate keeps the layers of the map below the header and the menus of the page. --}}
         <div id="places-map-canvas" role="group" aria-label="{{ __('home.map_label') }}"

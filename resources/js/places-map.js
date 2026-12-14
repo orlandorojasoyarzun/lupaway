@@ -6,23 +6,62 @@ import { PIN } from './pin.js';
 
 const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
 
-// What the person reads when they touch a place. It is built with text and never with markup: the name was written
-// by a stranger.
-function popupOf(document, place) {
+// The addresses come from our server, but nothing is trusted: only the ones of the web, or of this site written without
+// its name, are used. Anything else, such as javascript:, would run a script when touched.
+const WEB_ADDRESS = /^(https?:\/\/|\/(?!\/))/i;
+
+const safeAddress = (address) => (typeof address === 'string' && WEB_ADDRESS.test(address) ? address : null);
+
+// What the person reads when they touch a place: its photo, its name, its type and its services, and the way into its
+// page. It is built with text and never with markup: the name was written by a stranger. It is built when the popup is
+// opened, so a photo is not asked for by each of the markers that are on the map.
+function popupOf(document, place, messages) {
+    const address = safeAddress(place.url);
+    const photo = safeAddress(place.photo);
+
+    const link = (...content) => {
+        const anchor = document.createElement('a');
+        anchor.href = address;
+        anchor.className = 'font-medium text-emerald-800 underline underline-offset-2';
+        anchor.append(...content);
+
+        return anchor;
+    };
+
     const root = document.createElement('div');
+
+    if (photo) {
+        const image = document.createElement('img');
+        image.src = photo;
+        image.alt = place.name;
+        image.loading = 'lazy';
+        image.className = 'mb-2 block h-36 w-56 max-w-full rounded object-cover';
+
+        root.append(address ? link(image) : image);
+    }
 
     const name = document.createElement('strong');
     name.textContent = place.name;
 
+    root.append(address ? link(name) : name);
+
     const type = document.createElement('p');
     type.textContent = place.type_label;
 
-    root.append(name, type);
+    root.append(type);
 
     if (place.services.length > 0) {
         const services = document.createElement('p');
         services.textContent = place.services.join(', ');
         root.append(services);
+    }
+
+    if (address) {
+        const view = document.createElement('p');
+        const words = link();
+        words.textContent = messages.view;
+        view.append(words);
+        root.append(view);
     }
 
     return root;
@@ -51,7 +90,7 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
 
         for (const place of places) {
             L.marker([place.latitude, place.longitude], { title: place.name, keyboard: true, icon })
-                .bindPopup(popupOf(document, place))
+                .bindPopup(() => popupOf(document, place, options.messages), { minWidth: 224, maxWidth: 260 })
                 .addTo(markers);
         }
     };

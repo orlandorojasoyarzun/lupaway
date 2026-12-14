@@ -34,6 +34,9 @@ class PlacesMapController extends Controller
                 'services' => $place->services->map(fn (Service $service) => $service->label())->sort()->values()->all(),
                 'latitude' => $place->latitude,
                 'longitude' => $place->longitude,
+                // Where the map leads. The photo is null when there is none, and neither says where the file is kept.
+                'url' => route('places.show', $place),
+                'photo' => $place->photoUrl(),
             ])->all(),
             // When the list is as long as it can be there may be more: the map asks the person to zoom in.
             'truncated' => $places->count() >= PlaceSearch::MAX_RESULTS,

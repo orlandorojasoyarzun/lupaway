@@ -34,6 +34,15 @@ return [
         'remove_photo' => 'Quitar la foto',
     ],
     'photo_alt' => 'Foto de :name',
+    'show' => [
+        'back' => 'Volver al mapa',
+        'services' => 'Servicios',
+        'no_services' => 'Sin servicios',
+        'description' => 'Descripción',
+        'location' => 'Ubicación',
+        'see_on_map' => 'Ver en el mapa',
+        'not_public' => 'Este lugar todavía no es público. Solo lo ven quien lo propuso y quienes moderan.',
+    ],
     'edit' => [
         'title' => 'Editar lugar',
         'submit' => 'Guardar cambios',

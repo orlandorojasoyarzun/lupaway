@@ -19,11 +19,11 @@ class PlacePolicy
     }
 
     /**
-     * Seeing the photo of a place. The photo of an approved place is for everyone, with no account; the photo of one that
-     * is not approved is for its owner, who sent it, and for the moderators, who must see it to decide. For anyone else
-     * it does not exist. The user can be nobody: someone who is not logged in is also asking.
+     * Seeing a place, and so its photo. An approved place is for everyone, with no account; one that is not approved is for
+     * its owner, who sent it, and for the moderators, who must see it to decide. For anyone else it does not exist. The user
+     * can be nobody: someone who is not logged in is also asking.
      */
-    public function viewPhoto(?User $user, Place $place): bool
+    public function view(?User $user, Place $place): bool
     {
         if ($place->status === PlaceStatus::Approved) {
             return true;
@@ -34,5 +34,10 @@ class PlacePolicy
         }
 
         return $user->role->canModerate() || ($place->user_id !== null && $place->user_id === $user->id);
+    }
+
+    public function viewPhoto(?User $user, Place $place): bool
+    {
+        return $this->view($user, $place);
     }
 }

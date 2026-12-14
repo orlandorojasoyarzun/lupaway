@@ -124,7 +124,7 @@ describe('what is said of each place', function () {
 
         $place = mapPlaces()->json('data.0');
 
-        expect(array_keys($place))->toEqualCanonicalizing(['name', 'type', 'type_label', 'services', 'latitude', 'longitude']);
+        expect(array_keys($place))->toEqualCanonicalizing(['name', 'type', 'type_label', 'services', 'latitude', 'longitude', 'url', 'photo']);
     });
 
     it('does not give away the owner, the status, the decision, the description or the ids', function () {
@@ -182,6 +182,33 @@ describe('what is said of each place', function () {
 
         // The places, their services and the services' catalog: the same for five places as for five hundred.
         expect($queries)->toBeLessThanOrEqual(4);
+    });
+});
+
+describe('where the person goes from a place', function () {
+    it('has the address of the page of the place', function () {
+        $place = placeOnMap('Los Coihues');
+
+        expect(mapPlaces()->json('data.0.url'))->toBe(route('places.show', $place));
+    });
+
+    it('has the address of the photo, with the mark of its version, when the place has one', function () {
+        $place = placeOnMap('Los Coihues');
+        $place->forceFill(['photo_path' => 'place-photos/map.webp'])->save();
+
+        expect(mapPlaces()->json('data.0.photo'))->toBe($place->fresh()->photoUrl());
+    });
+
+    it('has no photo when the place has none', function () {
+        placeOnMap('Los Coihues');
+
+        expect(mapPlaces()->json('data.0.photo'))->toBeNull();
+    });
+
+    it('does not say where the file of the photo is kept', function () {
+        placeOnMap('Los Coihues')->forceFill(['photo_path' => 'place-photos/secret-name.webp'])->save();
+
+        expect(mapPlaces()->getContent())->not->toContain('secret-name')->not->toContain('place-photos');
     });
 });
 

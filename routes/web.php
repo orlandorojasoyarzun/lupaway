@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\PlacePageController;
 use App\Http\Controllers\PlacePhotoController;
 use App\Http\Controllers\PlacesMapController;
 use App\Http\Controllers\SettingsController;
@@ -50,3 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/admin/users/{user}/role', [AdminController::class, 'updateRole'])->middleware('can:changeRole,user')->name('admin.users.role');
     });
 });
+
+// The page of a place, open to everyone when the place is approved (the policy decides). It is the last of the routes of
+// /places/ so that /places/create, the form, is matched first.
+Route::get('/places/{place}', PlacePageController::class)->name('places.show');

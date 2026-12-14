@@ -23,6 +23,9 @@ class Place extends Model
     /** @use HasFactory<PlaceFactory> */
     use HasFactory;
 
+    /** What is not a slug of a place because a page of the site already lives there, under /places/. */
+    private const RESERVED_SLUGS = ['create'];
+
     // The database has the same default; this keeps a freshly created place coherent in memory.
     protected $attributes = ['status' => 'pending'];
 
@@ -41,11 +44,20 @@ class Place extends Model
         $base = Str::slug($name) ?: 'place';
         $slug = $base;
 
-        for ($suffix = 2; static::where('slug', $slug)->exists(); $suffix++) {
+        for ($suffix = 2; static::slugIsTaken($slug); $suffix++) {
             $slug = "{$base}-{$suffix}";
         }
 
         return $slug;
+    }
+
+    /**
+     * A slug that is in use, or that is the address of another page of the site: /places/create is the form to propose a
+     * place, so a place called Create must not take it.
+     */
+    private static function slugIsTaken(string $slug): bool
+    {
+        return in_array($slug, self::RESERVED_SLUGS, true) || static::where('slug', $slug)->exists();
     }
 
     /**

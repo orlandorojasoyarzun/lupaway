@@ -69,8 +69,8 @@ describe('the map', function () {
             expect($panel)->toContain($attribute.'="'.$text.'"');
         }
     })->with([
-        'es' => ['es', ['data-error' => 'No pudimos cargar los lugares. Mueve el mapa para intentarlo de nuevo.', 'data-truncated' => 'Hay más lugares en esta zona. Acércate para verlos.', 'data-empty' => 'Aún no hay lugares aprobados en esta zona.']],
-        'en' => ['en', ['data-error' => 'We could not load the places. Move the map to try again.', 'data-truncated' => 'There are more places in this area. Zoom in to see them.', 'data-empty' => 'There are no approved places in this area yet.']],
+        'es' => ['es', ['data-error' => 'No pudimos cargar los lugares. Mueve el mapa para intentarlo de nuevo.', 'data-truncated' => 'Hay más lugares en esta zona. Acércate para verlos.', 'data-empty' => 'Aún no hay lugares aprobados en esta zona.', 'data-view' => 'Ver lugar']],
+        'en' => ['en', ['data-error' => 'We could not load the places. Move the map to try again.', 'data-truncated' => 'There are more places in this area. Zoom in to see them.', 'data-empty' => 'There are no approved places in this area yet.', 'data-view' => 'View place']],
     ]);
 
     it('has a place for those messages that a screen reader announces', function () {

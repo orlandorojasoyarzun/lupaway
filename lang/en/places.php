@@ -34,6 +34,15 @@ return [
         'remove_photo' => 'Remove the photo',
     ],
     'photo_alt' => 'Photo of :name',
+    'show' => [
+        'back' => 'Back to the map',
+        'services' => 'Services',
+        'no_services' => 'No services',
+        'description' => 'Description',
+        'location' => 'Location',
+        'see_on_map' => 'See on the map',
+        'not_public' => 'This place is not public yet. Only who proposed it and the moderators see it.',
+    ],
     'edit' => [
         'title' => 'Edit place',
         'submit' => 'Save changes',

@@ -13,7 +13,7 @@ const options = {
     center: [-39.5, -72.5],
     zoom: 7,
     maxZoom: 19,
-    messages: { error: 'It did not load', truncated: 'There are more', empty: 'There are none' },
+    messages: { error: 'It did not load', truncated: 'There are more', empty: 'There are none', view: 'View place' },
 };
 
 const BOUNDS = { south: -40, west: -73, north: -38, east: -71 };
@@ -83,19 +83,31 @@ function fakeLeaflet(bounds = BOUNDS) {
 
 // A document that only knows how to build the little tree of a popup.
 const fakeDocument = {
-    createElement: (tag) => ({
-        tag,
-        children: [],
-        textContent: '',
-        append(...nodes) { this.children.push(...nodes); },
-    }),
+    created: 0,
+    createElement(tag) {
+        fakeDocument.created += 1;
+
+        return {
+            tag,
+            children: [],
+            textContent: '',
+            append(...nodes) { this.children.push(...nodes); },
+        };
+    },
 };
 
 // The text of a tree of fake elements, the way a person would read it.
+// The popup is built when it is opened, not before: Leaflet calls the function then.
+const popupOf = (marker) => (typeof marker.popup === 'function' ? marker.popup() : marker.popup);
+
+// Every element of a tree of fake elements, the first one included.
+const walkOf = (node) => [node, ...(node.children ?? []).flatMap(walkOf)].filter((item) => typeof item === 'object');
+
 const textOf = (node) => (typeof node === 'string' ? node : [node.textContent, ...node.children.map(textOf)].join(' ').trim());
 
 const place = (name, extra = {}) => ({
-    name, type: 'campsite', type_label: 'Camping', services: [], latitude: -39.28, longitude: -72.22, ...extra,
+    name, type: 'campsite', type_label: 'Camping', services: [], latitude: -39.28, longitude: -72.22,
+    url: 'https://lupaway.test/places/los-coihues', photo: null, ...extra,
 });
 
 // A fetch that answers, when the test says so, with what the test says.
@@ -255,7 +267,7 @@ describe('drawing the places', () => {
 
         await answer(fetch, { data: [place('Los Coihues', { services: ['Agua potable', 'Electricidad'] })], truncated: false });
 
-        const text = textOf(L.markers[0].popup);
+        const text = textOf(popupOf(L.markers[0]));
 
         assert.match(text, /Los Coihues/);
         assert.match(text, /Camping/);
@@ -267,7 +279,7 @@ describe('drawing the places', () => {
 
         await answer(fetch, { data: [place('Los Coihues')], truncated: false });
 
-        assert.equal(L.markers[0].popup.children.length, 2);
+        assert.doesNotMatch(textOf(popupOf(L.markers[0])), /Agua|Electricidad/);
     });
 
     it('writes the popup as text, never as markup, because the name was written by a stranger', async () => {
@@ -276,11 +288,11 @@ describe('drawing the places', () => {
 
         await answer(fetch, { data: [place(attack, { type_label: attack, services: [attack] })], truncated: false });
 
-        const walk = (node) => [node, ...(node.children ?? []).flatMap(walk)].filter((item) => typeof item === 'object');
+        const popup = popupOf(L.markers[0]);
 
-        assert.ok(walk(L.markers[0].popup).every((node) => !('innerHTML' in node)));
-        assert.equal(typeof L.markers[0].popup, 'object', 'an element and not a string, which Leaflet would read as HTML');
-        assert.ok(textOf(L.markers[0].popup).includes(attack));
+        assert.ok(walkOf(popup).every((node) => !('innerHTML' in node)));
+        assert.equal(typeof popup, 'object', 'an element and not a string, which Leaflet would read as HTML');
+        assert.ok(textOf(popup).includes(attack));
     });
 
     it('replaces the places of the last window with the ones of the new window', async () => {
@@ -304,6 +316,91 @@ describe('drawing the places', () => {
         assert.equal(L.groups.length, 1);
         assert.equal(L.groups[0].map, map);
         assert.equal(L.groups[0].markers.length, 2);
+    });
+});
+
+describe('the popup of a place', () => {
+    it('is built when it is opened, so a photo is not asked for by each of the markers that are on the map', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('A', { photo: 'https://lupaway.test/places/a/photo?v=1' }), place('B')], truncated: false });
+
+        assert.equal(typeof L.markers[0].popup, 'function');
+
+        const before = fakeDocument.created;
+        popupOf(L.markers[0]);
+
+        assert.ok(fakeDocument.created > before, 'the elements of the popup are made when it opens');
+    });
+
+    it('leads to the page of the place from the name, with a link that says it', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues')], truncated: false });
+
+        const links = walkOf(popupOf(L.markers[0])).filter((node) => node.tag === 'a');
+
+        assert.ok(links.length >= 2, 'the name and the words to see the place');
+        assert.ok(links.every((link) => link.href === 'https://lupaway.test/places/los-coihues'));
+        assert.ok(links.some((link) => textOf(link).includes('Los Coihues')));
+        assert.ok(links.some((link) => textOf(link) === 'View place'));
+    });
+
+    it('shows the photo, which is also a way into the page, with the name of the place for those who do not see it', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { photo: 'https://lupaway.test/places/los-coihues/photo?v=abc' })], truncated: false });
+
+        const nodes = walkOf(popupOf(L.markers[0]));
+        const image = nodes.find((node) => node.tag === 'img');
+        const link = nodes.find((node) => node.tag === 'a' && (node.children ?? []).includes(image));
+
+        assert.equal(image.src, 'https://lupaway.test/places/los-coihues/photo?v=abc');
+        assert.equal(image.alt, 'Los Coihues');
+        assert.equal(image.loading, 'lazy');
+        assert.equal(link.href, 'https://lupaway.test/places/los-coihues');
+    });
+
+    it('has no photo when the place has none', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues')], truncated: false });
+
+        assert.equal(walkOf(popupOf(L.markers[0])).some((node) => node.tag === 'img'), false);
+    });
+
+    it('does not use an address that is not of the web, which would run a script when touched', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { url: 'javascript:alert(1)', photo: 'javascript:alert(2)' })], truncated: false });
+
+        const nodes = walkOf(popupOf(L.markers[0]));
+
+        assert.equal(nodes.some((node) => String(node.href ?? '').startsWith('javascript:')), false);
+        assert.equal(nodes.some((node) => String(node.src ?? '').startsWith('javascript:')), false);
+        assert.ok(textOf(popupOf(L.markers[0])).includes('Los Coihues'), 'the name is still there, as text');
+    });
+
+    it('does not use an address that begins with two bars, which the browser takes for another site', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { url: '//evil.example/places/x', photo: '//evil.example/photo.webp' })], truncated: false });
+
+        const nodes = walkOf(popupOf(L.markers[0]));
+
+        assert.equal(nodes.some((node) => String(node.href ?? '').startsWith('//')), false);
+        assert.equal(nodes.some((node) => String(node.src ?? '').startsWith('//')), false);
+    });
+
+    it('takes an address of this site written without the name of the site', async () => {
+        const { L, fetch } = setUp();
+
+        await answer(fetch, { data: [place('Los Coihues', { url: '/places/los-coihues', photo: '/places/los-coihues/photo?v=1' })], truncated: false });
+
+        const nodes = walkOf(popupOf(L.markers[0]));
+
+        assert.ok(nodes.some((node) => node.tag === 'a' && node.href === '/places/los-coihues'));
+        assert.ok(nodes.some((node) => node.tag === 'img' && node.src === '/places/los-coihues/photo?v=1'));
     });
 });
 
