@@ -79,7 +79,7 @@ describe('what it lists', function () {
         preg_match('#<li\b[^>]*\bdata-place\b[^>]*>.*?</li>#s', allPlacesMain(), $row);
         $main = $row[0];
 
-        expect($main)->toMatch('#<span>Rechazada</span>#')
+        expect($main)->toMatch('#<span\b[^>]*\btext-status-rejected\b[^>]*>Rechazada</span>#')
             ->and($main)->toContain('Camping')
             ->and($main)->toContain('Ana Dueña')
             ->and($main)->toContain('3 de noviembre de 2026')

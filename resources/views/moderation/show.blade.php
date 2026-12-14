@@ -20,7 +20,7 @@
             </div>
             <div>
                 <dt class="font-medium">{{ __('moderation.show.status') }}</dt>
-                <dd class="mt-1 text-content-muted">{{ $place->status->label() }}</dd>
+                <dd class="mt-1"><x-places.status :status="$place->status" /></dd>
             </div>
             <div>
                 <dt class="font-medium">{{ __('moderation.show.type') }}</dt>

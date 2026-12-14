@@ -19,7 +19,7 @@
                         <span class="block font-medium">{{ $place->name }}</span>
                         <span class="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-sm text-content-muted">
                             <span>{{ $place->type->label() }}</span>
-                            <span class="font-medium text-accent">{{ $place->status->label() }}</span>
+                            <x-places.status :status="$place->status" />
                         </span>
                         @if ($place->status === \App\Enums\PlaceStatus::Rejected && $place->rejection_reason)
                             <p class="mt-2 text-sm">{{ __('places.mine.rejected_because', ['reason' => $place->rejection_reason->label()]) }}</p>

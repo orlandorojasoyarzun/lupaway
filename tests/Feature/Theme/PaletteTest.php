@@ -4,7 +4,10 @@
  * The colours of the application have names that say what they are for, and a value for the light theme
  * and another for the dark one. These tests read them from the stylesheet and from the templates.
  */
-const PALETTE_NAMES = ['page', 'card', 'content', 'content-muted', 'accent', 'on-accent', 'line', 'highlight', 'danger', 'field-border'];
+const PALETTE_NAMES = ['page', 'card', 'content', 'content-muted', 'accent', 'on-accent', 'line', 'highlight', 'danger', 'field-border',
+    'status-approved', 'status-approved-bg', 'status-approved-line',
+    'status-pending', 'status-pending-bg', 'status-pending-line',
+    'status-rejected', 'status-rejected-bg', 'status-rejected-line'];
 
 describe('the names of the colours', function () {
     it('are defined for the light theme', function () {
@@ -68,6 +71,9 @@ describe('legibility', function () {
                 ['on-accent', 'accent'],
                 ['danger', 'page'],
                 ['danger', 'card'],
+                ['status-approved', 'status-approved-bg'],
+                ['status-pending', 'status-pending-bg'],
+                ['status-rejected', 'status-rejected-bg'],
             ] as [$text, $background]) {
                 yield "$theme: $text on $background" => [$theme, $text, $background];
             }

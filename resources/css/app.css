@@ -21,6 +21,7 @@
  *   on-accent      the text on a surface of the accent colour
  *   line           borders and dividers
  *   highlight      the amber of the logo: for a background or a line, never for words (too light on the page)
+ *   status-*       the soft colours of the label of a place: green, amber and red, each with its text, background and edge
  *
  * tests/Feature/Theme/PaletteTest.php keeps every text and background pair above 4.5 to 1 (WCAG AA).
  */
@@ -35,6 +36,15 @@
     --color-highlight: var(--highlight);
     --color-danger: var(--danger);
     --color-field-border: var(--field-border);
+    --color-status-approved: var(--status-approved);
+    --color-status-approved-bg: var(--status-approved-bg);
+    --color-status-approved-line: var(--status-approved-line);
+    --color-status-pending: var(--status-pending);
+    --color-status-pending-bg: var(--status-pending-bg);
+    --color-status-pending-line: var(--status-pending-line);
+    --color-status-rejected: var(--status-rejected);
+    --color-status-rejected-bg: var(--status-rejected-bg);
+    --color-status-rejected-line: var(--status-rejected-line);
 }
 
 /* The light theme is the base. */
@@ -50,6 +60,15 @@
     --highlight: #feb206;
     --danger: #b3261e;
     --field-border: #7a8c8a;
+    --status-approved: #1b5e20;
+    --status-approved-bg: #e8f5e9;
+    --status-approved-line: #a5d6a7;
+    --status-pending: #7a4a00;
+    --status-pending-bg: #fff4d6;
+    --status-pending-line: #f0cf7a;
+    --status-rejected: #8c1d18;
+    --status-rejected-bg: #fdecea;
+    --status-rejected-line: #f2b8b5;
 }
 
 /* The dark theme, when it was chosen on purpose... */
@@ -65,6 +84,15 @@
     --highlight: #feb206;
     --danger: #ffb4ab;
     --field-border: #5f8280;
+    --status-approved: #a5d6a7;
+    --status-approved-bg: #1c3a22;
+    --status-approved-line: #3d6b45;
+    --status-pending: #f5d47a;
+    --status-pending-bg: #3a2f10;
+    --status-pending-line: #7a6126;
+    --status-rejected: #ffb4ab;
+    --status-rejected-bg: #43201d;
+    --status-rejected-line: #8a3b35;
 }
 
 /* ...and also when nothing was chosen and the phone or the browser asks for it, unless light was chosen. */
@@ -81,6 +109,15 @@
         --highlight: #feb206;
         --danger: #ffb4ab;
         --field-border: #5f8280;
+        --status-approved: #a5d6a7;
+        --status-approved-bg: #1c3a22;
+        --status-approved-line: #3d6b45;
+        --status-pending: #f5d47a;
+        --status-pending-bg: #3a2f10;
+        --status-pending-line: #7a6126;
+        --status-rejected: #ffb4ab;
+        --status-rejected-bg: #43201d;
+        --status-rejected-line: #8a3b35;
     }
 }
 
