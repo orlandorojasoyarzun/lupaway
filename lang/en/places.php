@@ -44,6 +44,7 @@ return [
         'not_public' => 'This place is not public yet. Only who proposed it and the moderators see it.',
     ],
     'edit' => [
+        'back' => 'Back to my places',
         'title' => 'Edit place',
         'submit' => 'Save changes',
         'rejected_hint' => 'Fix what it says and save the changes: the place will go back to the review queue.',

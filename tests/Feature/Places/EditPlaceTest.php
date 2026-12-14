@@ -509,3 +509,13 @@ describe('the texts of the edit', function () {
         expect(trans($key, [], 'es'))->not->toBe(trans($key, [], 'en'));
     })->with(['places.edit.title', 'places.edit.submit', 'places.mine.edit', 'places.mine.updated', 'places.mine.updated_for_review']);
 });
+
+describe('the way back from the page of a place', function () {
+    it('leads to the list of my places, where the person came from, and says so', function (string $browser, string $text) {
+        $place = placeToEdit();
+        preg_match('#<main.*?</main>#s', editPlacePage($place, browser: $browser)->getContent(), $main);
+
+        expect($main[0] ?? '')->toMatch('#<a\b[^>]*href="'.preg_quote(route('places.mine'), '#').'"[^>]*>[^<]*(<svg.*?</svg>)?\s*'.preg_quote($text, '#').'\s*</a>#s')
+            ->and($main[0] ?? '')->not->toContain('href="'.route('home').'"');
+    })->with([['es', 'Volver a mis lugares'], ['en', 'Back to my places']]);
+});

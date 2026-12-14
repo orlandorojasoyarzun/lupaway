@@ -44,6 +44,7 @@ return [
         'not_public' => 'Este lugar todavía no es público. Solo lo ven quien lo propuso y quienes moderan.',
     ],
     'edit' => [
+        'back' => 'Volver a mis lugares',
         'title' => 'Editar lugar',
         'submit' => 'Guardar cambios',
         'rejected_hint' => 'Corrige lo que indica y guarda los cambios: el lugar volverá a la cola de revisión.',

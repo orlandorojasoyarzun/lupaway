@@ -13,7 +13,6 @@ function backLinkPages(): array
         'my places' => fn (User $user) => '/my-places',
         'propose a place' => fn (User $user) => '/places/create',
         'settings' => fn (User $user) => '/settings',
-        'edit a place' => fn (User $user) => route('places.edit', Place::factory()->ownedBy($user)->create(['name' => 'Los Coihues']), absolute: false),
     ];
 }
 
