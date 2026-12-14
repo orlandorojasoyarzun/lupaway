@@ -41,6 +41,11 @@
          choose, and the server decides again, because the browser only asks. --}}
     <div>
         <label for="photo" class="block text-sm font-medium">{{ __('places.create.photo') }}</label>
+        {{-- What the place has now, so the person knows what they are changing or taking away. --}}
+        @if ($place?->photoUrl())
+            <img src="{{ $place->photoUrl() }}" alt="{{ __('places.photo_alt', ['name' => $place->name]) }}" loading="lazy" decoding="async"
+                class="mt-2 max-h-48 rounded border border-line object-cover">
+        @endif
         {{-- The button is a second label of the same field, in the language of the page: the one that the browser draws
              speaks the language of the browser. The field stays, out of sight but reachable with the keyboard and by a
              screen reader, which is why the button takes its focus ring from it (peer). resources/js/file-picker.js

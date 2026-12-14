@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\PlacePhotoController;
 use App\Http\Controllers\PlacesMapController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ThemeController;
@@ -13,6 +14,9 @@ Route::view('/', 'home')->name('home');
 
 // What the map of the home page asks for. Public on purpose: nobody needs an account to look.
 Route::get('/map/places', PlacesMapController::class)->middleware('throttle:map')->name('map.places');
+
+// Open to everyone, and it is the policy that decides for each photo: the one of an approved place is public, the others are not.
+Route::get('/places/{place}/photo', PlacePhotoController::class)->name('places.photo');
 
 Route::post('/locale', LocaleController::class)->name('locale.update');
 Route::post('/theme', ThemeController::class)->name('theme.update');

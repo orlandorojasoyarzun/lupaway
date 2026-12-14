@@ -48,6 +48,19 @@ class Place extends Model
         return $slug;
     }
 
+    /**
+     * Where the photo is seen, or null when there is none. The mark at the end changes with the photo, so a browser that
+     * kept the old one asks again for the new one. It does not say where the file is kept.
+     */
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return route('places.photo', $this).'?v='.substr(sha1($this->photo_path), 0, 10);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

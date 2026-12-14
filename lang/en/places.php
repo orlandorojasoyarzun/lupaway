@@ -33,6 +33,7 @@ return [
         'photo_unreadable' => 'We could not read the photo. Try another one.',
         'remove_photo' => 'Remove the photo',
     ],
+    'photo_alt' => 'Photo of :name',
     'edit' => [
         'title' => 'Edit place',
         'submit' => 'Save changes',

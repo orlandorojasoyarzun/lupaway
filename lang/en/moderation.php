@@ -38,6 +38,8 @@ return [
     'older' => 'Older',
     'pages' => 'Pages',
     'show' => [
+        'photo' => 'Photo',
+        'no_photo' => 'No photo',
         'type' => 'Type',
         'status' => 'Status',
         'owner' => 'Proposed by',

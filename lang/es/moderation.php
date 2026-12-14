@@ -38,6 +38,8 @@ return [
     'older' => 'Más antiguos',
     'pages' => 'Páginas',
     'show' => [
+        'photo' => 'Foto',
+        'no_photo' => 'Sin foto',
         'type' => 'Tipo',
         'status' => 'Estado',
         'owner' => 'Propuesto por',

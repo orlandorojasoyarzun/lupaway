@@ -7,6 +7,18 @@
 
         <dl class="mt-6 space-y-4 text-sm">
             <div>
+                <dt class="font-medium">{{ __('moderation.show.photo') }}</dt>
+                <dd class="mt-1 text-content-muted">
+                    {{-- Whatever the status: the photo has to be seen before a place is decided, and again when a decision is looked at. --}}
+                    @if ($place->photoUrl())
+                        <img src="{{ $place->photoUrl() }}" alt="{{ __('places.photo_alt', ['name' => $place->name]) }}" loading="lazy" decoding="async"
+                            class="max-h-96 w-full rounded border border-line object-cover">
+                    @else
+                        {{ __('moderation.show.no_photo') }}
+                    @endif
+                </dd>
+            </div>
+            <div>
                 <dt class="font-medium">{{ __('moderation.show.status') }}</dt>
                 <dd class="mt-1 text-content-muted">{{ $place->status->label() }}</dd>
             </div>

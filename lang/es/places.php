@@ -33,6 +33,7 @@ return [
         'photo_unreadable' => 'No pudimos leer la foto. Prueba con otra.',
         'remove_photo' => 'Quitar la foto',
     ],
+    'photo_alt' => 'Foto de :name',
     'edit' => [
         'title' => 'Editar lugar',
         'submit' => 'Guardar cambios',
