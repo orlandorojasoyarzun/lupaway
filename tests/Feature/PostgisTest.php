@@ -19,3 +19,17 @@ it('calculates the distance in meters between two points in southern Chile', fun
 
     expect((float) $meters)->toBeBetween(175_000, 190_000);
 });
+
+// Production runs on PostgreSQL 18 with PostGIS 3.7 (the Postgres service of Railway). What is tested here, in the editor and
+// in the continuous integration has to be the same major version, so nothing works here and breaks there.
+it('runs on the same major version of PostgreSQL as production', function () {
+    $major = intdiv((int) DB::selectOne('show server_version_num')->server_version_num, 10000);
+
+    expect($major)->toBe(18);
+});
+
+it('has a PostGIS that is at least the 3.6 line', function () {
+    $version = DB::selectOne('select postgis_lib_version() as version')->version;
+
+    expect(version_compare($version, '3.6.0', '>='))->toBeTrue();
+});
