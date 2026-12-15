@@ -6,6 +6,12 @@ import { setUpMap } from './map.js';
 import { setUpMenu } from './menu.js';
 import { setUpPlacesMap } from './places-map.js';
 
+// The drawing of each type of place, from resources/icons/places/<type>.svg, as the text of the file.
+const placeIcons = Object.fromEntries(
+    Object.entries(import.meta.glob('../icons/places/*.svg', { query: '?raw', import: 'default', eager: true }))
+        .map(([path, svg]) => [path.split('/').pop().replace('.svg', ''), svg]),
+);
+
 setUpMenu({ menu: document.getElementById('account-menu'), document });
 
 const latitude = document.getElementById('latitude');
@@ -63,6 +69,7 @@ if (placesMap) {
             center: [Number(placesMap.dataset.centerLatitude), Number(placesMap.dataset.centerLongitude)],
             zoom: Number(placesMap.dataset.zoom),
             maxZoom: Number(placesMap.dataset.maxZoom),
+            icons: placeIcons,
             messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty, view: placesMap.dataset.view },
         },
     });

@@ -2,7 +2,7 @@
 // time the window changes, and draws them. Leaflet, fetch and the document come from outside, so the behaviour can be
 // checked without a browser (see tests/js).
 
-import { PIN } from './pin.js';
+import { pinOf } from './pin.js';
 
 const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
 
@@ -83,13 +83,21 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
     // All the markers live in one group, so the places of the last window are cleared together.
     const markers = L.layerGroup().addTo(map);
 
-    const icon = L.divIcon({ html: PIN, className: 'lupaway-pin', iconSize: [32, 42], iconAnchor: [16, 42], popupAnchor: [0, -40] });
+    // One icon for each type, made once: the same pin with the drawing of its type inside.
+    const iconOf = new Map();
+    const iconFor = (type) => {
+        if (!iconOf.has(type)) {
+            iconOf.set(type, L.divIcon({ html: pinOf(options.icons, type), className: 'lupaway-pin', iconSize: [32, 42], iconAnchor: [16, 42], popupAnchor: [0, -40] }));
+        }
+
+        return iconOf.get(type);
+    };
 
     const draw = (places) => {
         markers.clearLayers();
 
         for (const place of places) {
-            L.marker([place.latitude, place.longitude], { title: place.name, keyboard: true, icon })
+            L.marker([place.latitude, place.longitude], { title: place.name, keyboard: true, icon: iconFor(place.type) })
                 .bindPopup(() => popupOf(document, place, options.messages), { minWidth: 224, maxWidth: 260 })
                 .addTo(markers);
         }

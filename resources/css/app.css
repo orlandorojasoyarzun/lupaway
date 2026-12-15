@@ -177,4 +177,21 @@
 /* The pin of the map (resources/js/map.js) takes the accent of the theme. */
 .lupaway-pin {
     color: var(--accent);
+    position: relative;
+}
+
+/* The drawing of the type sits in the round head of the pin, in the colour that reads over the accent in each theme. */
+.lupaway-pin-icon {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    width: 16px;
+    height: 16px;
+    color: var(--on-accent);
+}
+
+.lupaway-pin-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }

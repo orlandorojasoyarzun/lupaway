@@ -138,7 +138,7 @@ function setUp(given = {}) {
     const root = { hidden: true };
     const element = {};
 
-    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options });
+    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options: { ...options, ...given.options } });
 
     return { root, element, status, L, fetch, map: L?.maps[0] };
 }
@@ -500,5 +500,58 @@ describe('what the person is told', () => {
         await tick();
 
         assert.equal(L.markers.filter((marker) => !marker.removed).length, 1);
+    });
+});
+
+describe('the icon of each type of place', () => {
+    const icons = { campsite: '<svg id="camp"></svg>', wild_spot: '<svg id="wild"></svg>' };
+    const htmlOf = (marker) => marker.markerOptions.icon.iconOptions.html;
+
+    const draw = async (places, given = { icons }) => {
+        const map = setUp({ options: given });
+        await answer(map.fetch, { data: places, truncated: false });
+
+        return map.L;
+    };
+
+    it('is drawn inside the pin of its place, and each type has its own', async () => {
+        const L = await draw([place('A', { type: 'campsite' }), place('B', { type: 'wild_spot' })]);
+
+        assert.match(htmlOf(L.markers[0]), /<svg id="camp">/);
+        assert.doesNotMatch(htmlOf(L.markers[0]), /id="wild"/);
+        assert.match(htmlOf(L.markers[1]), /<svg id="wild">/);
+        assert.match(htmlOf(L.markers[0]), /class="lupaway-pin-icon"/);
+    });
+
+    it('keeps the pin of the map, with its shape, around the icon', async () => {
+        const L = await draw([place('A', { type: 'campsite' })]);
+
+        assert.match(htmlOf(L.markers[0]), /<path[^>]*d="M12 1C6/);
+        assert.equal(L.markers[0].markerOptions.icon.iconOptions.className, 'lupaway-pin');
+    });
+
+    it('has no white dot in the head of the pin, because the icon is drawn there and would not be seen over it', async () => {
+        const L = await draw([place('A', { type: 'campsite' })]);
+
+        assert.doesNotMatch(htmlOf(L.markers[0]), /<circle/);
+    });
+
+    it('is the plain pin when the type has no icon, or there are none', async () => {
+        const unknown = await draw([place('A', { type: 'service_area' })]);
+        const none = await draw([place('A', { type: 'campsite' })], {});
+
+        for (const L of [unknown, none]) {
+            assert.doesNotMatch(htmlOf(L.markers[0]), /lupaway-pin-icon/);
+            assert.match(htmlOf(L.markers[0]), /<path[^>]*d="M12 1C6/);
+            assert.match(htmlOf(L.markers[0]), /<circle/);
+        }
+    });
+
+    it('is looked for as an own name of the list and never as what the object inherits', async () => {
+        const L = await draw([place('A', { type: 'constructor' }), place('B', { type: '__proto__' }), place('C', { type: 'toString' })]);
+
+        for (const marker of L.markers) {
+            assert.doesNotMatch(htmlOf(marker), /lupaway-pin-icon/);
+        }
     });
 });
