@@ -252,3 +252,74 @@ describe('the window', function () {
         test()->get('/map/places')->assertStatus(422)->assertHeader('Content-Type', 'application/json');
     });
 });
+
+/**
+ * One approved place of the given type inside the window.
+ */
+function typedPlaceOnMap(string $name, string $type): Place
+{
+    $place = Place::factory()->at(-39.28, -72.22)->create(['name' => $name, 'type' => $type]);
+    $place->forceFill(['status' => PlaceStatus::Approved])->save();
+
+    return $place;
+}
+
+describe('the types of place that are asked for', function () {
+    beforeEach(function () {
+        foreach (['campsite', 'wild_spot', 'service_area', 'motorhome_park'] as $type) {
+            typedPlaceOnMap("A $type", $type);
+        }
+    });
+
+    $names = fn (array $query) => collect(test()->getJson('/map/places?'.http_build_query(LAKES_WINDOW + $query))->json('data'))->pluck('type')->sort()->values()->all();
+
+    it('are all of them when none is said', function () use ($names) {
+        expect($names([]))->toBe(['campsite', 'motorhome_park', 'service_area', 'wild_spot']);
+    });
+
+    it('are the one that is said, and no other', function () use ($names) {
+        expect($names(['types' => 'campsite']))->toBe(['campsite']);
+    });
+
+    it('are the ones that are said, separated by commas', function () use ($names) {
+        expect($names(['types' => 'wild_spot,service_area']))->toBe(['service_area', 'wild_spot']);
+    });
+
+    it('are all of them when the list is empty, as the address of a page that has none', function () use ($names) {
+        expect($names(['types' => '']))->toBe(['campsite', 'motorhome_park', 'service_area', 'wild_spot']);
+    });
+
+    it('are said once, even if the list says a type twice', function () use ($names) {
+        expect($names(['types' => 'campsite,campsite']))->toBe(['campsite']);
+    });
+
+    it('are refused with JSON when a type does not exist, so a typo is not mistaken for no places', function (string $types) {
+        test()->getJson('/map/places?'.http_build_query(LAKES_WINDOW + ['types' => $types]))
+            ->assertStatus(422)->assertJsonValidationErrors(['types']);
+    })->with(['unknown' => 'campsite,nope', 'only unknown' => 'nope', 'in capitals' => 'CAMPSITE', 'with a space' => 'campsite, wild_spot', 'with a hole' => 'campsite,,wild_spot']);
+
+    it('are refused when they are not a text, such as a list in the address', function () {
+        test()->getJson('/map/places?'.http_build_query(LAKES_WINDOW).'&types[]=campsite')->assertStatus(422)->assertJsonValidationErrors(['types']);
+    });
+
+    it('are chosen before the cut at two hundred, so a type with few places is not hidden by one with many', function () {
+        $now = now();
+        DB::table('places')->insert(array_map(fn (int $number) => [
+            'name' => "Many $number", 'slug' => "many-$number", 'description' => 'Flat gravel.', 'type' => 'campsite',
+            'status' => 'approved', 'latitude' => -39.28, 'longitude' => -72.22, 'created_at' => $now, 'updated_at' => $now,
+        ], range(1, 201)));
+
+        $response = test()->getJson('/map/places?'.http_build_query(LAKES_WINDOW + ['types' => 'wild_spot']))->assertOk();
+
+        expect($response->json('data'))->toHaveCount(1)
+            ->and($response->json('data.0.type'))->toBe('wild_spot')
+            ->and($response->json('truncated'))->toBeFalse();
+    });
+
+    it('do not make a place that is not approved appear', function () use ($names) {
+        $place = typedPlaceOnMap('Waiting', 'campsite');
+        $place->forceFill(['status' => PlaceStatus::Pending])->save();
+
+        expect(count($names(['types' => 'campsite'])))->toBe(1);
+    });
+});

@@ -62,6 +62,9 @@ if (placesMap) {
         L,
         fetch: window.fetch.bind(window),
         document,
+        filters: [...document.querySelectorAll('#places-map-filters input[type=checkbox]')],
+        history: window.history,
+        location: window.location,
         options: {
             endpoint: placesMap.dataset.endpoint,
             tiles: placesMap.dataset.tiles,
@@ -70,7 +73,7 @@ if (placesMap) {
             zoom: Number(placesMap.dataset.zoom),
             maxZoom: Number(placesMap.dataset.maxZoom),
             icons: placeIcons,
-            messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty, view: placesMap.dataset.view },
+            messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty, view: placesMap.dataset.view, noTypes: placesMap.dataset.noTypes },
         },
     });
 }

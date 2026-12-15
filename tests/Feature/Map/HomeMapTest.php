@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PlaceStatus;
+use App\Enums\PlaceType;
 use App\Models\Place;
 use App\Models\User;
 
@@ -105,6 +106,105 @@ describe('the way to propose a place', function () {
 
         test()->post(route('login'), ['email' => $user->email, 'password' => 'a-long-enough-password-12'])
             ->assertRedirect(route('places.create'));
+    });
+});
+
+/**
+ * The switches over the map, as the page draws them for an address and a language.
+ *
+ * @return array{group: string, switches: array<string, array{tag: string, label: string, checked: bool}>}
+ */
+function homeSwitches(string $query = '', string $browser = 'es'): array
+{
+    $page = test()->withHeaders(['Accept-Language' => $browser])->get('/'.$query)->getContent();
+    preg_match('#<div\b(?=[^>]*id="places-map-filters")[^>]*>.*?</div>#s', $page, $group);
+    preg_match_all('#<label\b[^>]*>.*?</label>#s', $group[0] ?? '', $labels);
+
+    $switches = [];
+
+    foreach ($labels[0] as $label) {
+        preg_match('#<input\b[^>]*\bvalue="([a-z_]+)"[^>]*>#', $label, $input);
+
+        if ($input !== []) {
+            $switches[$input[1]] = ['tag' => $input[0], 'label' => $label, 'checked' => (bool) preg_match('#\schecked[\s>/]#', $input[0])];
+        }
+    }
+
+    return ['group' => $group[0] ?? '', 'switches' => $switches];
+}
+
+describe('the switches of the types of place', function () {
+    it('are one for each type, in a group that has a name, under the map and over the button to propose a place', function () {
+        $page = test()->withHeaders(['Accept-Language' => 'es'])->get('/')->getContent();
+        $found = homeSwitches();
+
+        $filters = strpos($page, 'id="places-map-filters"');
+
+        expect(array_keys($found['switches']))->toBe(array_map(fn (PlaceType $type) => $type->value, PlaceType::cases()))
+            ->and($found['group'])->toMatch('#role="group"#')
+            ->and($found['group'])->toMatch('#aria-label="Tipos de lugar"#')
+            ->and($filters)->toBeGreaterThan(strpos($page, 'id="places-map-canvas"'))
+            ->and($filters)->toBeLessThan(strpos($page, 'href="'.route('places.create').'"'));
+    });
+
+    it('are checkboxes that are read as switches, each one with the name of its type in the language of the person', function (string $browser, array $names, string $group) {
+        $found = homeSwitches(browser: $browser);
+
+        expect($found['group'])->toContain('aria-label="'.$group.'"');
+
+        foreach (PlaceType::cases() as $type) {
+            $switch = $found['switches'][$type->value];
+
+            expect($switch['tag'])->toMatch('#type="checkbox"#')
+                ->and($switch['tag'])->toMatch('#role="switch"#')
+                ->and($switch['label'])->toContain($names[$type->value]);
+        }
+    })->with([
+        'es' => ['es', ['motorhome_park' => 'Parque de autocaravanas', 'campsite' => 'Camping', 'service_area' => 'Área de servicios', 'wild_spot' => 'Lugar libre'], 'Tipos de lugar'],
+        'en' => ['en', ['motorhome_park' => 'Motorhome park', 'campsite' => 'Campsite', 'service_area' => 'Service area', 'wild_spot' => 'Wild spot'], 'Types of place'],
+    ]);
+
+    it('show the same drawing that the pin has, as a picture that is not read aloud', function (PlaceType $type) {
+        $source = file_get_contents(resource_path("icons/places/{$type->value}.svg"));
+        preg_match('#\sd="([^"]+)"#', $source, $path);
+        $label = homeSwitches()['switches'][$type->value]['label'];
+
+        expect($label)->toContain($path[1])
+            ->and($label)->toMatch('#<svg\b[^>]*aria-hidden="true"#');
+    })->with(PlaceType::cases());
+
+    it('are all on when the address says nothing', function () {
+        expect(array_column(homeSwitches()['switches'], 'checked'))->toBe([true, true, true, true]);
+    });
+
+    it('are on only for the types that the address says', function (string $query, array $on) {
+        $found = homeSwitches($query)['switches'];
+
+        expect(array_keys(array_filter($found, fn ($switch) => $switch['checked'])))->toBe($on);
+    })->with([
+        'one' => ['?types=campsite', ['campsite']],
+        'two, in the order of the switches and not of the address' => ['?types=wild_spot,motorhome_park', ['motorhome_park', 'wild_spot']],
+        'a type that does not exist is left out' => ['?types=campsite,nope', ['campsite']],
+        'every one that does not exist is all of them' => ['?types=nope', ['motorhome_park', 'campsite', 'service_area', 'wild_spot']],
+        'empty is all of them' => ['?types=', ['motorhome_park', 'campsite', 'service_area', 'wild_spot']],
+        'a list in the address is all of them' => ['?types[]=campsite', ['motorhome_park', 'campsite', 'service_area', 'wild_spot']],
+    ]);
+
+    it('are written as text and never as markup, even when the address is a trap', function () {
+        $page = test()->get('/?types='.urlencode('"><script>alert(1)</script>'))->getContent();
+
+        expect($page)->not->toContain('<script>alert(1)</script>');
+    });
+
+    it('have the message for when none is on, in the language of the person', function (string $browser, string $text) {
+        expect(homeMapPanel(homeMain($browser)))->toContain('data-no-types="'.$text.'"');
+    })->with([
+        'es' => ['es', 'Elige al menos un tipo de lugar para verlo en el mapa.'],
+        'en' => ['en', 'Choose at least one type of place to see it on the map.'],
+    ]);
+
+    it('are a part of the screen that fits: the map still takes the height that is left', function () {
+        expect(homeMain())->toMatch('#<div\b(?=[^>]*id="places-map-canvas")(?=[^>]*\bflex-1\b)[^>]*>#');
     });
 });
 

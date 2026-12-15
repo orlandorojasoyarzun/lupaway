@@ -67,7 +67,7 @@ function popupOf(document, place, messages) {
     return root;
 }
 
-export function setUpPlacesMap({ root, element, status, L, fetch, document, options }) {
+export function setUpPlacesMap({ root, element, status, L, fetch, document, options, filters = [], history, location }) {
     // Without Leaflet the panel stays hidden: nobody is shown an empty box.
     if (!L) {
         return;
@@ -103,16 +103,28 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
         }
     };
 
+    // The types whose switch is on, in the order of the switches. Without switches the page has no filter.
+    const typesOn = () => filters.filter((filter) => filter.checked).map((filter) => filter.value);
+
+    // All of them on is the same as no filter, so it is not said.
+    const typesAsked = () => {
+        const on = typesOn();
+
+        return on.length > 0 && on.length < filters.length ? on.map(encodeURIComponent).join(',') : null;
+    };
+
     const addressOf = () => {
         const bounds = map.getBounds();
+        const types = typesAsked();
 
-        // Zoomed out, Leaflet shows the world repeated and its edges go past what exists.
+        // Zoomed out, Leaflet shows the world repeated and its edges go past what exists. The commas of the types are
+        // left as they are, because they are what separates them and the server reads them so.
         return `${options.endpoint}?${new URLSearchParams({
             south: clamp(bounds.getSouth(), 90),
             west: clamp(bounds.getWest(), 180),
             north: clamp(bounds.getNorth(), 90),
             east: clamp(bounds.getEast(), 180),
-        })}`;
+        })}${types ? `&types=${types}` : ''}`;
     };
 
     let pending = null;
@@ -120,6 +132,19 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
     const load = async () => {
         // Only the last window matters: the question that is still waiting for an older one is cancelled.
         pending?.abort();
+
+        // With every switch off there is nothing to ask for: the places are cleared and the person is told what to do.
+        if (filters.length > 0 && typesOn().length === 0) {
+            pending = null;
+            markers.clearLayers();
+            status.textContent = options.messages.noTypes;
+
+            return;
+        }
+
+        if (status.textContent === options.messages.noTypes) {
+            status.textContent = '';
+        }
 
         const controller = new AbortController();
         pending = controller;
@@ -155,6 +180,20 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
             }
         }
     };
+
+    // The choice is kept in the address of the page, so it can be shared, and nothing is written while all are on.
+    const rememberTypes = () => {
+        const types = typesAsked();
+
+        history?.replaceState(null, '', types ? `${location.pathname}?types=${types}` : location.pathname);
+    };
+
+    for (const filter of filters) {
+        filter.addEventListener('change', () => {
+            rememberTypes();
+            load();
+        });
+    }
 
     // "moveend" and not "move": the question is asked when the person stops, not on every pixel of the drag.
     map.on('moveend', load);

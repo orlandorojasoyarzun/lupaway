@@ -23,6 +23,8 @@ class PlacesMapController extends Controller
                 $request->float('north'),
                 $request->float('east'),
             )
+            // Before the cut at two hundred, so a type with few places is not hidden by one with many.
+            ->ofType(...$request->types())
             ->get()
             ->load('services');
 

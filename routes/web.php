@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PlaceController;
@@ -11,7 +12,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // What the map of the home page asks for. Public on purpose: nobody needs an account to look.
 Route::get('/map/places', PlacesMapController::class)->middleware('throttle:map')->name('map.places');

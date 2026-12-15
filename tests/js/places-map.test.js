@@ -13,7 +13,7 @@ const options = {
     center: [-39.5, -72.5],
     zoom: 7,
     maxZoom: 19,
-    messages: { error: 'It did not load', truncated: 'There are more', empty: 'There are none', view: 'View place' },
+    messages: { error: 'It did not load', truncated: 'There are more', empty: 'There are none', view: 'View place', noTypes: 'Choose a type' },
 };
 
 const BOUNDS = { south: -40, west: -73, north: -38, east: -71 };
@@ -138,7 +138,7 @@ function setUp(given = {}) {
     const root = { hidden: true };
     const element = {};
 
-    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options: { ...options, ...given.options } });
+    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options: { ...options, ...given.options }, filters: given.filters, history: given.history, location: given.location });
 
     return { root, element, status, L, fetch, map: L?.maps[0] };
 }
@@ -553,5 +553,124 @@ describe('the icon of each type of place', () => {
         for (const marker of L.markers) {
             assert.doesNotMatch(htmlOf(marker), /lupaway-pin-icon/);
         }
+    });
+});
+
+// A switch of the page: a checkbox that tells when the person changes it.
+function fakeSwitch(value, checked = true) {
+    const item = {
+        value,
+        checked,
+        listeners: [],
+        addEventListener(type, listener) { if (type === 'change') item.listeners.push(listener); },
+        // What the person does: it changes and says so.
+        toggle() { item.checked = !item.checked; item.listeners.forEach((listener) => listener()); },
+    };
+
+    return item;
+}
+
+const fakeHistory = () => ({ replaced: [], replaceState(...args) { this.replaced.push(args); } });
+
+const typesOf = (call) => new URL(call.url).searchParams.get('types');
+
+describe('the switches of the types of place', () => {
+    const three = (...checked) => ['campsite', 'wild_spot', 'service_area'].map((type, index) => fakeSwitch(type, checked[index] ?? true));
+    const withSwitches = (filters, extra = {}) => setUp({ filters, history: fakeHistory(), location: { pathname: '/' }, ...extra });
+
+    it('asks for no type in particular while all of them are on', () => {
+        const { fetch } = withSwitches(three());
+
+        assert.equal(typesOf(fetch.calls[0]), null);
+    });
+
+    it('asks for the types that are on, in the order of the switches, when the page begins with some of them off', () => {
+        const { fetch } = withSwitches(three(true, false, true));
+
+        assert.equal(fetch.calls[0].url.includes('types=campsite,service_area'), true);
+        assert.equal(typesOf(fetch.calls[0]), 'campsite,service_area');
+    });
+
+    it('asks again at once when a switch changes, and cancels the question that was waiting', async () => {
+        const filters = three();
+        const { fetch } = withSwitches(filters);
+        const first = fetch.calls[0];
+        let aborted = false;
+        first.init.signal.addEventListener('abort', () => { aborted = true; });
+
+        filters[1].toggle();
+
+        assert.equal(fetch.calls.length, 2);
+        assert.equal(typesOf(fetch.calls[1]), 'campsite,service_area');
+        assert.equal(aborted, true);
+    });
+
+    it('draws only what the last question answered, not an older one that came late', async () => {
+        const filters = three();
+        const { L, fetch } = withSwitches(filters);
+
+        filters[0].toggle();
+        await answer(fetch, { data: [place('Old')], truncated: false }, 0);
+        await answer(fetch, { data: [place('New', { type: 'wild_spot' })], truncated: false }, 1);
+
+        assert.deepEqual(L.groups[0].markers.map((marker) => marker.markerOptions.title), ['New']);
+    });
+
+    it('writes the choice in the address of the page, so it can be shared, and writes nothing while all are on', () => {
+        const filters = three();
+        const history = fakeHistory();
+        withSwitches(filters, { history });
+
+        filters[2].toggle();
+        filters[2].toggle();
+
+        assert.deepEqual(history.replaced.map((call) => call[2]), ['/?types=campsite,wild_spot', '/']);
+        assert.ok(history.replaced.every((call) => call[0] === null && call[1] === ''));
+    });
+
+    it('does not ask when none is on: the places are cleared and the person is told to choose one', async () => {
+        const filters = three();
+        const { L, fetch, status } = withSwitches(filters);
+        await answer(fetch, { data: [place('Here')], truncated: false });
+
+        filters[0].toggle();
+        filters[1].toggle();
+        filters[2].toggle();
+
+        assert.equal(fetch.calls.length, 3, 'one at the start and one for each of the first two: the last one off asks nothing');
+        assert.deepEqual(L.groups[0].markers, []);
+        assert.equal(status.textContent, 'Choose a type');
+    });
+
+    it('asks again, and drops the message, when a type is turned back on', async () => {
+        const filters = three(false, false, false);
+        const { fetch, status } = withSwitches(filters);
+
+        assert.equal(fetch.calls.length, 0, 'nothing is on at the start of the page, so nothing is asked');
+        assert.equal(status.textContent, 'Choose a type');
+
+        filters[1].toggle();
+        await answer(fetch, { data: [], truncated: false });
+
+        assert.equal(typesOf(fetch.calls[0]), 'wild_spot');
+        assert.notEqual(status.textContent, 'Choose a type');
+    });
+
+    it('cancels the question that is waiting when the last switch is turned off', () => {
+        const filters = three(false, false, true);
+        const { fetch } = withSwitches(filters);
+        let aborted = false;
+        fetch.calls[0].init.signal.addEventListener('abort', () => { aborted = true; });
+
+        filters[2].toggle();
+
+        assert.equal(aborted, true);
+    });
+
+    it('works as before when the page has no switches', () => {
+        const { fetch } = setUp();
+
+        assert.equal(fetch.calls.length, 1);
+        assert.equal(typesOf(fetch.calls[0]), null);
     });
 });
