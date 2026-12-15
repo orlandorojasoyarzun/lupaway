@@ -31,6 +31,7 @@ return [
         'photo_heavy' => 'La foto pesa demasiado: el máximo es :max MB.',
         'photo_dimensions' => 'La foto debe medir al menos :min_width × :min_height píxeles y no más de :max_width × :max_height.',
         'photo_unreadable' => 'No pudimos leer la foto. Prueba con otra.',
+        'photo_not_saved' => 'No pudimos guardar la foto. Inténtalo de nuevo en un momento.',
         'remove_photo' => 'Quitar la foto',
     ],
     'photo_alt' => 'Foto de :name',

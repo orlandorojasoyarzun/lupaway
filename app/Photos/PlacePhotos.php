@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use League\Flysystem\FilesystemException;
 
 /**
  * The photos of the places. What comes in is never kept as it came: it is decoded, turned the way the camera said,
@@ -39,7 +40,18 @@ class PlacePhotos
 
         $path = config('places.photos.directory').'/'.Str::lower((string) Str::ulid()).'.webp';
 
-        $this->disk()->put($path, $webp);
+        // Private, so a photo of a place that nobody approved can not be reached by its address in a bucket. If the disk or the
+        // bucket does not answer, it is a refusal of the field and nothing is kept: no place points to a photo that is not there.
+        try {
+            $kept = $this->disk()->put($path, $webp, 'private');
+        } catch (FilesystemException $exception) {
+            report($exception);
+            $kept = false;
+        }
+
+        if (! $kept) {
+            throw ValidationException::withMessages(['photo' => __('places.create.photo_not_saved')]);
+        }
 
         return $path;
     }

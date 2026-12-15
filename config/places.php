@@ -53,7 +53,8 @@ return [
     */
 
     'photos' => [
-        'disk' => 'local',
+        // The private disk of the application, or the bucket ("s3") where the disk of the container is lost with each deploy.
+        'disk' => env('PLACES_PHOTOS_DISK') ?: 'local',
         'directory' => 'place-photos',
         'max_kb' => 5120,
         'max_side' => 1600,

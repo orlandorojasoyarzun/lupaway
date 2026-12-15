@@ -56,7 +56,8 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            // A bucket that does not answer is an error that is seen, and not a file believed kept that is not there.
+            'throw' => true,
             'report' => false,
         ],
 
