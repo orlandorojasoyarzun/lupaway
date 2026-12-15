@@ -28,6 +28,34 @@ function probe(array $headers = [], ?string $trusted = '*', string $from = '127.
     return test()->withServerVariables(['REMOTE_ADDR' => $from])->withHeaders($headers)->getJson('/proxy-probe');
 }
 
+/**
+ * What the file of settings says about the trusted proxies when the environment has the variable with this value. The
+ * variable is put in the three places where Laravel looks for it, because it does not overwrite one that is already
+ * there, and is left as it was.
+ */
+function trustedProxiesWhenTheEnvironmentSays(string $value): mixed
+{
+    $name = 'TRUSTED_PROXIES';
+    $before = ['getenv' => getenv($name), 'env' => $_ENV[$name] ?? null, 'server' => $_SERVER[$name] ?? null];
+
+    putenv("$name=$value");
+    $_ENV[$name] = $_SERVER[$name] = $value;
+
+    try {
+        return (require config_path('app.php'))['trusted_proxies'];
+    } finally {
+        $before['getenv'] === false ? putenv($name) : putenv("$name={$before['getenv']}");
+
+        foreach (['env' => '_ENV', 'server' => '_SERVER'] as $key => $global) {
+            if ($before[$key] === null) {
+                unset($GLOBALS[$global][$name]);
+            } else {
+                $GLOBALS[$global][$name] = $before[$key];
+            }
+        }
+    }
+}
+
 afterEach(function () {
     // The trusted proxies are a state of the class and would pass from one test to the next.
     Request::setTrustedProxies([], Request::HEADER_X_FORWARDED_FOR);
@@ -96,14 +124,13 @@ describe('the setting', function () {
         expect(config('app.trusted_proxies'))->toBeNull();
     });
 
-    it('is read from the variable TRUSTED_PROXIES of the environment', function () {
-        putenv('TRUSTED_PROXIES=*');
+    it('is read from the variable TRUSTED_PROXIES of the environment, even when it was already there, as it is when the example is copied', function () {
+        expect(trustedProxiesWhenTheEnvironmentSays('*'))->toBe('*')
+            ->and(trustedProxiesWhenTheEnvironmentSays('10.0.0.1,10.0.0.2'))->toBe('10.0.0.1,10.0.0.2');
+    });
 
-        try {
-            expect((require config_path('app.php'))['trusted_proxies'])->toBe('*');
-        } finally {
-            putenv('TRUSTED_PROXIES');
-        }
+    it('is nobody when the variable is empty, as it is when the example is copied', function () {
+        expect(trustedProxiesWhenTheEnvironmentSays(''))->toBeNull();
     });
 
     it('is written in the example of the environment, with a note of what it is for', function () {
