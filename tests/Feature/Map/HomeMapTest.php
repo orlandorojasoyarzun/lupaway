@@ -253,7 +253,33 @@ describe('the fit of the page to the screen', function () {
 });
 
 describe('the page', function () {
-    it('keeps its headline over the map', function () {
-        expect(homeMain())->toContain('Encuentra dónde pasar la noche en el sur de Chile');
+    it('has its headline over the map, in Spanish', function () {
+        expect(homeMain())->toMatch('#<h1\b[^>]*>\s*Guía colaborativa para viajeros de autocaravana\s*</h1>#')
+            ->and(homeMain())->not->toContain('camper-van')
+            ->and(homeMain())->not->toContain('Encuentra dónde pasar la noche');
     });
+
+    it('has it in English too, for the person whose browser asks for English', function () {
+        expect(homeMain('en'))->toMatch('#<h1\b[^>]*>\s*Collaborative guide for motorhome travellers\s*</h1>#')
+            ->and(homeMain('en'))->not->toContain('camper-van')
+            ->and(homeMain('en'))->not->toContain('Find where to spend the night');
+    });
+
+    it('says what the map shows right under the headline, in Spanish', function () {
+        expect(homeMain())->toMatch('~</h1>\s*<p\b[^>]*>\s*Mapa interactivo con listado de estacionamientos, áreas verdes, sitios de acampada y servicios\.\s*</p>~');
+    });
+
+    it('says it in English too', function () {
+        expect(homeMain('en'))->toMatch('#</h1>\s*<p\b[^>]*>\s*Interactive map with a list of parking spots, green areas, camping spots and services\.\s*</p>#');
+    });
+
+    it('puts the map right after the subtitle, with nothing else between them', function (string $browser) {
+        expect(homeMain($browser))->toMatch('#</p>\s*</section>\s*(\{\{--.*?--\}\}\s*|<!--.*?-->\s*)*<div\b[^>]*id="places-map"#s');
+    })->with(['es', 'en']);
+
+    it('has no text of the old subtitles in the translations', function (string $language) {
+        expect(trans('home.intro', [], $language))->not->toBe('home.intro')
+            ->and(trans('home.intro', [], $language))->not->toContain('directorio')
+            ->and(trans('home.intro', [], $language))->not->toContain('directory');
+    })->with(['es', 'en']);
 });

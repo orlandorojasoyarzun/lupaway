@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'headline' => 'Encuentra dónde pasar la noche en el sur de Chile',
-    'intro' => 'Un directorio colaborativo de lugares para viajeros en autocaravana, camper y van.',
+    'headline' => 'Guía colaborativa para viajeros de autocaravana',
+    'intro' => 'Mapa interactivo con listado de estacionamientos, áreas verdes, sitios de acampada y servicios.',
     'map_label' => 'Mapa de lugares',
     'map_error' => 'No pudimos cargar los lugares. Mueve el mapa para intentarlo de nuevo.',
     'map_truncated' => 'Hay más lugares en esta zona. Acércate para verlos.',
