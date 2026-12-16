@@ -2,7 +2,7 @@
 
 return [
     'headline' => 'Collaborative guide for motorhome travellers',
-    'intro' => 'Interactive map with a list of parking spots, green areas, camping spots and services.',
+    'intro' => 'Interactive map with a list of parking spots and services.',
     'map_label' => 'Map of places',
     'map_error' => 'We could not load the places. Move the map to try again.',
     'map_truncated' => 'There are more places in this area. Zoom in to see them.',

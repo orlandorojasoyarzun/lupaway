@@ -266,11 +266,11 @@ describe('the page', function () {
     });
 
     it('says what the map shows right under the headline, in Spanish', function () {
-        expect(homeMain())->toMatch('~</h1>\s*<p\b[^>]*>\s*Mapa interactivo con listado de estacionamientos, áreas verdes, sitios de acampada y servicios\.\s*</p>~');
+        expect(homeMain())->toMatch('~</h1>\s*<p\b[^>]*>\s*Mapa interactivo con listado de estacionamientos y servicios\.\s*</p>~');
     });
 
     it('says it in English too', function () {
-        expect(homeMain('en'))->toMatch('#</h1>\s*<p\b[^>]*>\s*Interactive map with a list of parking spots, green areas, camping spots and services\.\s*</p>#');
+        expect(homeMain('en'))->toMatch('#</h1>\s*<p\b[^>]*>\s*Interactive map with a list of parking spots and services\.\s*</p>#');
     });
 
     it('puts the map right after the subtitle, with nothing else between them', function (string $browser) {

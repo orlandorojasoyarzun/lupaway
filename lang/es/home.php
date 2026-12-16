@@ -2,7 +2,7 @@
 
 return [
     'headline' => 'Guía colaborativa para viajeros de autocaravana',
-    'intro' => 'Mapa interactivo con listado de estacionamientos, áreas verdes, sitios de acampada y servicios.',
+    'intro' => 'Mapa interactivo con listado de estacionamientos y servicios.',
     'map_label' => 'Mapa de lugares',
     'map_error' => 'No pudimos cargar los lugares. Mueve el mapa para intentarlo de nuevo.',
     'map_truncated' => 'Hay más lugares en esta zona. Acércate para verlos.',
