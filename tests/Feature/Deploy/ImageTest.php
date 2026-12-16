@@ -4,19 +4,6 @@
  * The image that Railway builds from the repository: what goes into it, what stays out, and how it starts. It is read as
  * text, like the stylesheet, so a change that breaks a promise here is seen in the tests and not in a failed deploy.
  */
-function deployFile(string $path): string
-{
-    $file = base_path($path);
-
-    return is_file($file) ? file_get_contents($file) : '';
-}
-
-/** The lines of a file without comments or blanks, so the tests read instructions and not explanations. */
-function deployLines(string $path): array
-{
-    return array_values(array_filter(array_map('trim', explode("\n", deployFile($path))), fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
-}
-
 describe('the Dockerfile', function () {
     it('exists and builds in stages, so the tools to build are not in the image that runs', function () {
         $stages = preg_grep('/^FROM\s/i', deployLines('Dockerfile'));

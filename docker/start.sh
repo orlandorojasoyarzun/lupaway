@@ -7,6 +7,15 @@ if [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
+# Railway ends the https in front of the container. An address that says http would make the links and the files of the page mixed.
+case "${APP_URL:-}" in
+    https://*) ;;
+    *)
+        echo "APP_URL must be the public address, starting with https://. Set it in the variables of the service." >&2
+        exit 1
+        ;;
+esac
+
 # If a migration fails the container stops here, the deploy fails and Railway keeps the version that was running.
 php artisan migrate --force
 

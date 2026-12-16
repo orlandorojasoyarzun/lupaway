@@ -37,6 +37,9 @@ FROM base AS runtime
 # bucket and not to the disk of the container, which is lost with each deploy. The key, the database and the keys of the
 # bucket are not here: they come from the environment of Railway.
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PLACES_PHOTOS_DISK=s3
+# The container is reachable only through the proxy of Railway, which also ends the https: so its word about the visitor is
+# believed, and the cookie of the session travels only over https.
+ENV SESSION_SECURE_COOKIE=true TRUSTED_PROXIES=*
 ENV XDG_CONFIG_HOME=/tmp/caddy/config XDG_DATA_HOME=/tmp/caddy/data
 
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-lupaway.ini

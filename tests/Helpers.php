@@ -133,3 +133,17 @@ function contrast(string $a, string $b): float
 
     return ($lighter + 0.05) / ($darker + 0.05);
 }
+
+// Shared by the tests of the deploy, which read the files of the repository as text.
+function deployFile(string $path): string
+{
+    $file = base_path($path);
+
+    return is_file($file) ? file_get_contents($file) : '';
+}
+
+/** The lines of a file without comments or blanks, so the tests read instructions and not explanations. */
+function deployLines(string $path): array
+{
+    return array_values(array_filter(array_map('trim', explode("\n", deployFile($path))), fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
+}
