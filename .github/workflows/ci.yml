@@ -90,3 +90,14 @@ jobs:
 
       - name: Audit JavaScript dependencies
         run: npm audit
+
+  # The image that Railway builds. A Dockerfile that does not build is seen here and not in a failed deploy.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build --tag lupaway:ci .

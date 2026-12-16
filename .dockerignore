@@ -1,0 +1,18 @@
+# What is not sent to the build: the secrets, the history, and what the image builds for itself.
+.env
+.env.*
+.git
+.github
+node_modules
+vendor
+public/build
+public/hot
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing
+bootstrap/cache/*.php
+tests
+.phpunit.cache
+.DS_Store

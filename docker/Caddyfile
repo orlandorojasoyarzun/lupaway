@@ -1,0 +1,37 @@
+{
+	# Railway puts the encryption in front, so there is no certificate to ask for and nothing to administer from outside.
+	auto_https off
+	admin off
+
+	frankenphp
+	order php_server before file_server
+
+	servers {
+		# Railway's proxy says who the visitor is in X-Forwarded-For. Without this Caddy throws it away and the app would
+		# see the proxy and not the person. The container is only reachable through that proxy.
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+:{$PORT:8080} {
+	root * /app/public
+
+	encode zstd gzip
+
+	log {
+		output stdout
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# The names of the built files change with their content, so the browser can keep them for good.
+	@build path /build/*
+	header @build Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+}
