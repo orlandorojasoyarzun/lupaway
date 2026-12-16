@@ -19,5 +19,8 @@ return [
     'my_places' => 'Mis lugares',
     'propose_place' => 'Proponer un lugar',
     'settings' => 'Ajustes',
+    'privacy' => 'Privacidad',
+    'terms' => 'Términos',
+    'legal_navigation' => 'Información legal',
     'description' => 'Directorio colaborativo de lugares para viajar en autocaravana, camper y van por el sur de Chile.',
 ];

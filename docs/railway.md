@@ -19,6 +19,8 @@ never in a chat: the key is made on the machine and goes straight to Railway.
 | `APP_URL` | The public address, with `https://`. The container refuses to start with another scheme |
 | `APP_NAME` | `LupaWay`, the name of the tab and of the emails |
 | `APP_LOCALE` | `es` (and `APP_FALLBACK_LOCALE` is `en`) |
+| `LEGAL_CONTROLLER_NAME` | Who answers for the data of the people, as the privacy policy and the terms show it (a person or a company). Without it they say "LupaWay" |
+| `LEGAL_EMAIL` | Where the people write about their data. Optional, `contacto@lupaway.net` by default |
 | `DB_CONNECTION` | `pgsql` |
 | `DB_HOST` | `${{Postgres.PGHOST}}` |
 | `DB_PORT` | `${{Postgres.PGPORT}}` |

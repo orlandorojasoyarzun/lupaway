@@ -12,6 +12,12 @@
             <x-form.field name="password" type="password" autocomplete="new-password" :label="__('account.register.password')" :hint="__('account.register.password_hint', ['min' => 12])" />
             <x-form.field name="password_confirmation" type="password" autocomplete="new-password" :label="__('account.register.password_confirmation')" />
 
+            {{-- Creating the account means accepting both pages. They open in the same tab so nobody loses what they typed. --}}
+            <p class="text-sm text-content-muted">{!! __('account.register.accept', [
+                'terms' => '<a href="'.e(route('terms')).'" class="text-accent underline underline-offset-4">'.e(__('terms.title')).'</a>',
+                'privacy' => '<a href="'.e(route('privacy')).'" class="text-accent underline underline-offset-4">'.e(__('privacy.title')).'</a>',
+            ]) !!}</p>
+
             <button type="submit" class="min-h-11 w-full rounded bg-accent px-4 font-medium text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 {{ __('account.register.submit') }}
             </button>

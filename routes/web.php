@@ -20,6 +20,10 @@ Route::get('/map/places', PlacesMapController::class)->middleware('throttle:map'
 // Open to everyone, and it is the policy that decides for each photo: the one of an approved place is public, the others are not.
 Route::get('/places/{place}/photo', PlacePhotoController::class)->name('places.photo');
 
+// The two legal pages, open to everyone and in the language of the person. Their text is in lang/*/privacy.php and terms.php.
+Route::view('/privacy', 'legal.document', ['page' => 'privacy'])->name('privacy');
+Route::view('/terms', 'legal.document', ['page' => 'terms'])->name('terms');
+
 Route::post('/locale', LocaleController::class)->name('locale.update');
 Route::post('/theme', ThemeController::class)->name('theme.update');
 

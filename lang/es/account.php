@@ -18,6 +18,7 @@ return [
         'password_hint' => 'Mínimo :min caracteres.',
         'password_confirmation' => 'Repite la contraseña',
         'submit' => 'Crear cuenta',
+        'accept' => 'Al crear una cuenta aceptas los :terms y la :privacy.',
         'have_account' => '¿Ya tienes cuenta?',
         'log_in' => 'Entrar',
     ],

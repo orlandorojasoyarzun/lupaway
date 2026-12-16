@@ -19,5 +19,8 @@ return [
     'propose_place' => 'Propose a place',
     'settings' => 'Settings',
     'log_out' => 'Log out',
+    'privacy' => 'Privacy',
+    'terms' => 'Terms',
+    'legal_navigation' => 'Legal information',
     'description' => 'A collaborative directory of places for motorhome, camper and van travellers in southern Chile.',
 ];

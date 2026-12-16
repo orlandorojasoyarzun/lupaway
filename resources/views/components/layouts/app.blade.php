@@ -159,8 +159,13 @@
         </main>
 
         <footer class="border-t border-line bg-card">
-            <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-content-muted">
-                {{ config('app.name') }} &middot; {{ now()->year }}
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-content-muted">
+                <span>{{ config('app.name') }} &middot; {{ now()->year }}</span>
+
+                <nav aria-label="{{ __('layout.legal_navigation') }}" class="flex gap-4">
+                    <a href="{{ route('privacy') }}" class="flex min-h-11 items-center rounded underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{{ __('layout.privacy') }}</a>
+                    <a href="{{ route('terms') }}" class="flex min-h-11 items-center rounded underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{{ __('layout.terms') }}</a>
+                </nav>
             </div>
         </footer>
 

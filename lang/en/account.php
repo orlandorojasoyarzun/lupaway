@@ -18,6 +18,7 @@ return [
         'password_hint' => 'At least :min characters.',
         'password_confirmation' => 'Repeat the password',
         'submit' => 'Create account',
+        'accept' => 'By creating an account you accept the :terms and the :privacy.',
         'have_account' => 'Already have an account?',
         'log_in' => 'Log in',
     ],

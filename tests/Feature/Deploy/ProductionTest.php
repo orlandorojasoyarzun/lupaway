@@ -42,7 +42,7 @@ describe('the list of what Railway must be given', function () {
         'APP_KEY', 'APP_URL',
         'DB_HOST', 'DB_PORT', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD',
         'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_DEFAULT_REGION', 'AWS_BUCKET', 'AWS_ENDPOINT', 'AWS_USE_PATH_STYLE_ENDPOINT',
-        'MAIL_MAILER',
+        'MAIL_MAILER', 'LEGAL_CONTROLLER_NAME', 'LEGAL_EMAIL',
     ]);
 
     it('says that the database and the bucket are linked by reference, not copied, so a password that changes still works', function () {
