@@ -138,7 +138,7 @@ function setUp(given = {}) {
     const root = { hidden: true };
     const element = {};
 
-    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options: { ...options, ...given.options }, filters: given.filters, history: given.history, location: given.location });
+    setUpPlacesMap({ root, element, status, L, fetch, document: fakeDocument, options: { ...options, ...given.options }, filters: given.filters, history: given.history, location: given.location, storage: given.storage });
 
     return { root, element, status, L, fetch, map: L?.maps[0] };
 }
@@ -684,6 +684,136 @@ describe('the switches of the types of place', () => {
         const { fetch } = setUp();
 
         assert.equal(fetch.calls.length, 1);
+        assert.equal(typesOf(fetch.calls[0]), null);
+    });
+});
+
+// What the browser keeps between visits: a list of names, or nothing. It can also refuse, as a private window does.
+const fakeStorage = (stored = {}) => ({
+    stored,
+    getItem(key) { return Object.hasOwn(this.stored, key) ? this.stored[key] : null; },
+    setItem(key, value) { this.stored[key] = String(value); },
+    removeItem(key) { delete this.stored[key]; },
+});
+
+const refusingStorage = () => ({
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('blocked'); },
+    removeItem() { throw new Error('blocked'); },
+});
+
+describe('the memory of the switches', () => {
+    const KEY = 'lupaway.map.types';
+    const three = (...checked) => ['campsite', 'wild_spot', 'service_area'].map((type, index) => fakeSwitch(type, checked[index] ?? true));
+    const withMemory = (filters, storage, location = { pathname: '/', search: '' }, history = fakeHistory()) => ({ history, ...setUp({ filters, history, location, storage }) });
+
+    it('keeps the types that are on each time a switch changes', () => {
+        const filters = three();
+        const storage = fakeStorage();
+        withMemory(filters, storage);
+
+        filters[1].toggle();
+
+        assert.equal(storage.stored[KEY], 'campsite,service_area');
+    });
+
+    it('keeps nothing while all are on, and forgets what was kept when all are turned on again', () => {
+        const filters = three();
+        const storage = fakeStorage();
+        withMemory(filters, storage);
+
+        filters[1].toggle();
+        filters[1].toggle();
+
+        assert.equal(Object.hasOwn(storage.stored, KEY), false);
+    });
+
+    it('does not keep the moment when none is on, so the last real choice is the one that comes back', () => {
+        const filters = three();
+        const storage = fakeStorage({ [KEY]: 'campsite' });
+        withMemory(filters, storage);
+
+        filters.forEach((filter) => { if (filter.checked) filter.toggle(); });
+
+        assert.equal(storage.stored[KEY], 'campsite');
+    });
+
+    it('brings the choice back when the address says nothing: the switches and the question are the kept ones', () => {
+        const filters = three();
+        const { fetch, history } = withMemory(filters, fakeStorage({ [KEY]: 'wild_spot' }));
+
+        assert.deepEqual(filters.map((filter) => filter.checked), [false, true, false]);
+        assert.equal(fetch.calls.length, 1);
+        assert.equal(typesOf(fetch.calls[0]), 'wild_spot');
+        assert.deepEqual(history.replaced.map((call) => call[2]), ['/?types=wild_spot']);
+    });
+
+    it('brings back the types in the order of the switches, not the order in which they were kept', () => {
+        const filters = three();
+        const { fetch } = withMemory(filters, fakeStorage({ [KEY]: 'service_area,campsite' }));
+
+        assert.equal(typesOf(fetch.calls[0]), 'campsite,service_area');
+    });
+
+    it('lets the address win when it has types, and leaves what was kept as it was', () => {
+        const filters = three(false, true, false);
+        const storage = fakeStorage({ [KEY]: 'campsite' });
+        const { fetch, history } = withMemory(filters, storage, { pathname: '/', search: '?types=wild_spot' });
+
+        assert.deepEqual(filters.map((filter) => filter.checked), [false, true, false]);
+        assert.equal(typesOf(fetch.calls[0]), 'wild_spot');
+        assert.deepEqual(history.replaced, []);
+        assert.equal(storage.stored[KEY], 'campsite');
+    });
+
+    it('keeps what a person chooses after the choice came back', () => {
+        const filters = three();
+        const storage = fakeStorage({ [KEY]: 'wild_spot' });
+        withMemory(filters, storage);
+
+        filters[0].toggle();
+
+        assert.equal(storage.stored[KEY], 'campsite,wild_spot');
+    });
+
+    it('ignores what is kept when it names no type that exists, and uses only the ones that do', () => {
+        for (const stored of ['nope', '', 'constructor,__proto__', ',,']) {
+            const filters = three();
+            const { fetch } = withMemory(filters, fakeStorage({ [KEY]: stored }));
+
+            assert.deepEqual(filters.map((filter) => filter.checked), [true, true, true], stored);
+            assert.equal(typesOf(fetch.calls[0]), null, stored);
+        }
+
+        const filters = three();
+        const { fetch } = withMemory(filters, fakeStorage({ [KEY]: 'campsite,nope' }));
+
+        assert.equal(typesOf(fetch.calls[0]), 'campsite');
+    });
+
+    it('ignores what is kept when it names every type, because that is no filter', () => {
+        const filters = three();
+        const { fetch, history } = withMemory(filters, fakeStorage({ [KEY]: 'campsite,wild_spot,service_area' }));
+
+        assert.equal(typesOf(fetch.calls[0]), null);
+        assert.deepEqual(history.replaced, []);
+    });
+
+    it('works when the browser refuses to keep anything, or when there is no place to keep it', () => {
+        for (const storage of [refusingStorage(), undefined]) {
+            const filters = three();
+            const { fetch } = withMemory(filters, storage);
+
+            assert.equal(typesOf(fetch.calls[0]), null);
+            assert.doesNotThrow(() => filters[1].toggle());
+            assert.equal(typesOf(fetch.calls[1]), 'campsite,service_area');
+        }
+    });
+
+    it('is not used when the page has no switches', () => {
+        const storage = fakeStorage({ [KEY]: 'campsite' });
+        const { fetch } = setUp({ storage, history: fakeHistory(), location: { pathname: '/', search: '' } });
+
         assert.equal(typesOf(fetch.calls[0]), null);
     });
 });

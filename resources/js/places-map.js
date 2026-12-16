@@ -67,7 +67,23 @@ function popupOf(document, place, messages) {
     return root;
 }
 
-export function setUpPlacesMap({ root, element, status, L, fetch, document, options, filters = [], history, location }) {
+// Where the browser keeps the choice of the person between visits.
+const MEMORY_KEY = 'lupaway.map.types';
+
+// The browser can refuse to keep things (a private window, blocked data), and what is kept can be anything, so it is only
+// read as a list of names and only the names of the switches of the page are taken from it.
+const remembered = (storage, filters) => {
+    try {
+        const kept = String(storage?.getItem(MEMORY_KEY) ?? '').split(',');
+        const known = filters.map((filter) => filter.value);
+
+        return known.filter((value) => kept.includes(value));
+    } catch {
+        return [];
+    }
+};
+
+export function setUpPlacesMap({ root, element, status, L, fetch, document, options, filters = [], history, location, storage }) {
     // Without Leaflet the panel stays hidden: nobody is shown an empty box.
     if (!L) {
         return;
@@ -188,11 +204,42 @@ export function setUpPlacesMap({ root, element, status, L, fetch, document, opti
         history?.replaceState(null, '', types ? `${location.pathname}?types=${types}` : location.pathname);
     };
 
+    // The choice is also kept in the browser, so it is there when the person comes back to the page. Nothing is kept while
+    // all are on (that is no choice) or none is (that is only a moment on the way to another choice).
+    const keepTypes = () => {
+        const types = typesAsked();
+
+        try {
+            if (types) {
+                storage?.setItem(MEMORY_KEY, types.split(',').map(decodeURIComponent).join(','));
+            } else if (typesOn().length > 0) {
+                storage?.removeItem(MEMORY_KEY);
+            }
+        } catch {
+            // A browser that refuses to keep it does not change what the person sees now.
+        }
+    };
+
     for (const filter of filters) {
         filter.addEventListener('change', () => {
             rememberTypes();
+            keepTypes();
             load();
         });
+    }
+
+    // A page that comes with types in its address, such as a shared link, is shown as its address says. Without them the
+    // choice kept by the browser comes back, if it names some types and not all of them.
+    if (filters.length > 0 && !new URLSearchParams(location?.search ?? '').has('types')) {
+        const back = remembered(storage, filters);
+
+        if (back.length > 0 && back.length < filters.length) {
+            for (const filter of filters) {
+                filter.checked = back.includes(filter.value);
+            }
+
+            rememberTypes();
+        }
     }
 
     // "moveend" and not "move": the question is asked when the person stops, not on every pixel of the drag.

@@ -52,6 +52,15 @@ if (panel) {
     });
 }
 
+// Reading it can throw when the browser blocks the data of the sites, so the map is told there is none.
+const browserStorage = () => {
+    try {
+        return window.localStorage;
+    } catch {
+        return undefined;
+    }
+};
+
 const placesMap = document.getElementById('places-map');
 
 if (placesMap) {
@@ -65,6 +74,7 @@ if (placesMap) {
         filters: [...document.querySelectorAll('#places-map-filters input[type=checkbox]')],
         history: window.history,
         location: window.location,
+        storage: browserStorage(),
         options: {
             endpoint: placesMap.dataset.endpoint,
             tiles: placesMap.dataset.tiles,
