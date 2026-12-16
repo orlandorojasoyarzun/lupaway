@@ -17,6 +17,8 @@ never in a chat: the key is made on the machine and goes straight to Railway.
 | --- | --- |
 | `APP_KEY` | `php artisan key:generate --show`, pasted in Railway. The container refuses to start without it |
 | `APP_URL` | The public address, with `https://`. The container refuses to start with another scheme |
+| `APP_NAME` | `LupaWay`, the name of the tab and of the emails |
+| `APP_LOCALE` | `es` (and `APP_FALLBACK_LOCALE` is `en`) |
 | `DB_CONNECTION` | `pgsql` |
 | `DB_HOST` | `${{Postgres.PGHOST}}` |
 | `DB_PORT` | `${{Postgres.PGPORT}}` |
@@ -41,3 +43,35 @@ The database is linked by reference (`${{...}}`) and not copied, so a password t
    that lives next to the data is lost with it.
 4. Choose a mail provider, set its variables and `MAIL_MAILER`, and publish its SPF and DKIM records before opening the
    registration to other people.
+
+## The backup of the database
+
+A second service of the same project, a job that runs once a day (`cronSchedule` in `railway.backup.json`), dumps the
+database with `pg_dump`, uploads the dump to a bucket that is **not** the one of the photos, and keeps the newest copies.
+A bucket of its own means that keys of the application that leak cannot delete the copies.
+
+Make the service from this repository, with the file `railway.backup.json` as its configuration, in the same region as
+the database. Its variables:
+
+| Variable | Value |
+| --- | --- |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | `${{Postgres.PGHOST}}` and the others of the same name |
+| `BACKUP_BUCKET` | The name that the bucket of the backups shows |
+| `AWS_ENDPOINT_URL` | The endpoint that the bucket shows |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | The keys of the bucket of the backups |
+| `AWS_DEFAULT_REGION` | `auto` |
+| `BACKUP_KEEP` | How many copies to keep. Optional, 14 by default. Only a number above zero is accepted |
+
+A job that fails shows as a failed run in Railway and is not repeated until the next day. Look at it from time to time.
+
+### Restoring
+
+`docker/backup/restore.sh` takes the name of a copy, downloads it and restores it into the database named by
+`RESTORE_DATABASE_URL`. There is no default: it never restores into the database in use unless it is named on purpose.
+
+```
+RESTORE_DATABASE_URL=postgresql://user:password@host:5432/name sh docker/backup/restore.sh lupaway-20261210T060001Z.dump
+```
+
+A copy that was never restored is not known to work. Rehearse it: restore the newest copy into an empty database that is
+not the one in use, and open the application against it, before the day it is needed.
