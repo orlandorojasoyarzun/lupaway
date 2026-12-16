@@ -28,11 +28,11 @@
         {{-- Under the map and over the button. One switch for each type: the person shows only the ones they look for. The address keeps the choice, so it can be shared. --}}
         <div id="places-map-filters" role="group" aria-label="{{ __('home.map_types') }}" class="mt-3 flex flex-wrap gap-2">
             @foreach (\App\Enums\PlaceType::cases() as $type)
-                <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-field-border bg-card px-3 text-sm has-[:checked]:border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+                <label style="--type: var(--type-{{ $type->value }})" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-field-border bg-card px-3 text-sm has-[:checked]:border-(--type) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
                     <input type="checkbox" role="switch" name="types" value="{{ $type->value }}" class="peer sr-only" @checked(in_array($type, $selectedTypes, true))>
-                    <x-places.type-icon :type="$type" class="size-5 shrink-0" />
+                    <x-places.type-icon :type="$type" class="size-5 shrink-0 text-content-muted peer-checked:text-(--type)" />
                     <span>{{ $type->label() }}</span>
-                    <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full bg-field-border transition-colors after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-card after:transition-transform peer-checked:bg-accent peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4"></span>
+                    <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full bg-field-border transition-colors after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-card after:transition-transform peer-checked:bg-(--type) peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4"></span>
                 </label>
             @endforeach
         </div>

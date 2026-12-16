@@ -523,6 +523,19 @@ describe('the icon of each type of place', () => {
         assert.match(htmlOf(L.markers[0]), /class="lupaway-pin-icon"/);
     });
 
+    it('has the colour of its type, the one of the switch, taken from the variable of the stylesheet', async () => {
+        const L = await draw([place('A', { type: 'campsite' }), place('B', { type: 'wild_spot' })]);
+
+        assert.match(htmlOf(L.markers[0]), /class="lupaway-pin-type"[^>]*style="[^"]*--type: var\(--type-campsite\)/);
+        assert.match(htmlOf(L.markers[1]), /style="[^"]*--type: var\(--type-wild_spot\)/);
+    });
+
+    it('leaves the colour of the drawing to the stylesheet, so it is the same dark one in every type', async () => {
+        const L = await draw([place('A', { type: 'campsite' })]);
+
+        assert.doesNotMatch(htmlOf(L.markers[0]), /--on-type/);
+    });
+
     it('keeps the pin of the map, with its shape, around the icon', async () => {
         const L = await draw([place('A', { type: 'campsite' })]);
 
@@ -541,7 +554,7 @@ describe('the icon of each type of place', () => {
         const none = await draw([place('A', { type: 'campsite' })], {});
 
         for (const L of [unknown, none]) {
-            assert.doesNotMatch(htmlOf(L.markers[0]), /lupaway-pin-icon/);
+            assert.doesNotMatch(htmlOf(L.markers[0]), /lupaway-pin-icon|lupaway-pin-type/);
             assert.match(htmlOf(L.markers[0]), /<path[^>]*d="M12 1C6/);
             assert.match(htmlOf(L.markers[0]), /<circle/);
         }

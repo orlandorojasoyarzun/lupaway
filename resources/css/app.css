@@ -22,6 +22,7 @@
  *   line           borders and dividers
  *   highlight      the amber of the logo: for a background or a line, never for words (too light on the page)
  *   status-*       the soft colours of the label of a place: green, amber and red, each with its text, background and edge
+ *   type-*         the colour of each type of place: its switch and its pin on the map. on-type is the dark drawing inside every pin
  *
  * tests/Feature/Theme/PaletteTest.php keeps every text and background pair above 4.5 to 1 (WCAG AA).
  */
@@ -45,6 +46,11 @@
     --color-status-rejected: var(--status-rejected);
     --color-status-rejected-bg: var(--status-rejected-bg);
     --color-status-rejected-line: var(--status-rejected-line);
+    --color-type-motorhome_park: var(--type-motorhome_park);
+    --color-type-campsite: var(--type-campsite);
+    --color-type-service_area: var(--type-service_area);
+    --color-type-wild_spot: var(--type-wild_spot);
+    --color-on-type: var(--on-type);
 }
 
 /* The light theme is the base. */
@@ -69,6 +75,11 @@
     --status-rejected: #8c1d18;
     --status-rejected-bg: #fdecea;
     --status-rejected-line: #f2b8b5;
+    --type-motorhome_park: #2a7f7b;
+    --type-campsite: #c9741a;
+    --type-service_area: #4a8fd8;
+    --type-wild_spot: #769a1e;
+    --on-type: #1c1917;
 }
 
 /* The dark theme, when it was chosen on purpose... */
@@ -93,6 +104,11 @@
     --status-rejected: #ffb4ab;
     --status-rejected-bg: #43201d;
     --status-rejected-line: #8a3b35;
+    --type-motorhome_park: #b2dd2a;
+    --type-campsite: #f2b05e;
+    --type-service_area: #7bb6ee;
+    --type-wild_spot: #5fd18a;
+    --on-type: #0b1d1e;
 }
 
 /* ...and also when nothing was chosen and the phone or the browser asks for it, unless light was chosen. */
@@ -118,6 +134,11 @@
         --status-rejected: #ffb4ab;
         --status-rejected-bg: #43201d;
         --status-rejected-line: #8a3b35;
+        --type-motorhome_park: #b2dd2a;
+        --type-campsite: #f2b05e;
+        --type-service_area: #7bb6ee;
+        --type-wild_spot: #5fd18a;
+        --on-type: #0b1d1e;
     }
 }
 
@@ -187,7 +208,13 @@
     left: 8px;
     width: 16px;
     height: 16px;
-    color: var(--on-accent);
+    color: var(--on-type);
+}
+
+/* The colour of the type reaches the pin through --type, which the markup sets: the shape takes the text colour. */
+.lupaway-pin-type {
+    display: contents;
+    color: var(--type);
 }
 
 .lupaway-pin-icon svg {

@@ -95,7 +95,7 @@ function cssBlock(string $css, string $opening): string
  */
 function cssVariables(string $block): array
 {
-    preg_match_all('/--([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/', $block, $found);
+    preg_match_all('/--([a-z_-]+):\s*(#[0-9a-fA-F]{6})\s*;/', $block, $found);
 
     return array_combine($found[1], array_map('strtolower', $found[2]));
 }

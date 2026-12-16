@@ -15,5 +15,6 @@ export function pinOf(icons, type) {
     const icon = icons && Object.hasOwn(icons, type) && typeof icons[type] === 'string' ? icons[type] : null;
 
     // The white dot of the plain pin is where the drawing goes, so the pin that has one is drawn without it.
-    return icon ? `${pinWith('')}<span class="lupaway-pin-icon">${icon}</span>` : PIN;
+    // The colour is the variable of the type, the same one that its switch uses; the type is an own name of the list.
+    return icon ? `<span class="lupaway-pin-type" style="--type: var(--type-${type})">${pinWith('')}<span class="lupaway-pin-icon">${icon}</span></span>` : PIN;
 }

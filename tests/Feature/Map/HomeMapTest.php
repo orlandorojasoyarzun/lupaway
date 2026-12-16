@@ -173,6 +173,17 @@ describe('the switches of the types of place', function () {
             ->and($label)->toMatch('#<svg\b[^>]*aria-hidden="true"#');
     })->with(PlaceType::cases());
 
+    // The colour of the type is the one of its pin: both read the variable of the stylesheet, so they cannot differ.
+    it('wear the colour of their type, which is the one of their pin, when they are on', function (PlaceType $type) {
+        $label = homeSwitches()['switches'][$type->value]['label'];
+        preg_match('#<label\b[^>]*>#', $label, $tag);
+
+        expect($tag[0])->toContain('--type: var(--type-'.$type->value.')')
+            ->and($tag[0])->toContain('has-[:checked]:border-(--type)')
+            ->and($label)->toContain('peer-checked:bg-(--type)')
+            ->and($label)->toContain('peer-checked:text-(--type)');
+    })->with(PlaceType::cases());
+
     it('are all on when the address says nothing', function () {
         expect(array_column(homeSwitches()['switches'], 'checked'))->toBe([true, true, true, true]);
     });
