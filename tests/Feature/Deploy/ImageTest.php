@@ -230,6 +230,34 @@ describe('the configuration of Railway', function () {
 });
 
 describe('the continuous integration', function () {
+    // Docker Hub refuses the anonymous pulls from the shared addresses of GitHub, so the images are pulled with an account.
+    // The user name and the token are secrets of the repository, and never written in the file.
+    it('pulls the image of the database with an account of Docker Hub, so the tests do not depend on the anonymous limit', function () {
+        $ci = Symfony\Component\Yaml\Yaml::parse(deployFile('.github/workflows/ci.yml'));
+        $credentials = $ci['jobs']['tests']['services']['pgsql']['credentials'] ?? [];
+
+        expect($credentials['username'] ?? '')->toBe('${{ secrets.DOCKERHUB_USERNAME }}')
+            ->and($credentials['password'] ?? '')->toBe('${{ secrets.DOCKERHUB_TOKEN }}');
+    });
+
+    it('logs in to Docker Hub before it builds the images, with a version of the action and the secrets of the repository', function () {
+        $ci = Symfony\Component\Yaml\Yaml::parse(deployFile('.github/workflows/ci.yml'));
+        $steps = $ci['jobs']['image']['steps'] ?? [];
+        $login = collect($steps)->search(fn ($step) => str_starts_with($step['uses'] ?? '', 'docker/login-action@'));
+        $build = collect($steps)->search(fn ($step) => str_contains($step['run'] ?? '', 'docker build'));
+
+        expect($login)->toBeInt()
+            ->and($login)->toBeLessThan($build)
+            ->and($steps[$login]['uses'])->toMatch('/@v\d+$/')
+            ->and($steps[$login]['with']['username'] ?? '')->toBe('${{ secrets.DOCKERHUB_USERNAME }}')
+            ->and($steps[$login]['with']['password'] ?? '')->toBe('${{ secrets.DOCKERHUB_TOKEN }}');
+    });
+
+    it('never writes a password or a token in the file', function () {
+        expect(deployFile('.github/workflows/ci.yml'))->not->toMatch('/^\s*(password|token):\s*(?!\$\{\{ secrets\.)\S+/mi');
+    });
+
+
     it('builds the image, so a Dockerfile that does not build is seen before Railway tries', function () {
         $ci = deployFile('.github/workflows/ci.yml');
 
