@@ -30,6 +30,14 @@ describe('the description of a page', function () {
         expect(mb_strlen(descriptionOf($locale)))->toBeBetween(50, 160);
     })->with(['es', 'en']);
 
+    it('says the same as the home page: its headline and its subtitle, with no region', function (string $locale) {
+        $description = trans('layout.description', [], $locale);
+
+        expect($description)->toContain(trans('home.headline', [], $locale))
+            ->and($description)->toContain(trans('home.intro', [], $locale))
+            ->and($description)->not->toMatch('/(sur de Chile|southern Chile|directorio|directory)/');
+    })->with(['es', 'en']);
+
     it('can be replaced by the one of a page', function () {
         expect(descriptionOf('es', 'Un lugar junto al lago.'))->toBe('Un lugar junto al lago.');
     });

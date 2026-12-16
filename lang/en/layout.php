@@ -22,5 +22,5 @@ return [
     'privacy' => 'Privacy',
     'terms' => 'Terms',
     'legal_navigation' => 'Legal information',
-    'description' => 'A collaborative directory of places for motorhome, camper and van travellers in southern Chile.',
+    'description' => 'Collaborative guide for motorhome travellers. Interactive map with a list of parking spots and services.',
 ];

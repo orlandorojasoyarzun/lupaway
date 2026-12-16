@@ -22,5 +22,5 @@ return [
     'privacy' => 'Privacidad',
     'terms' => 'Términos',
     'legal_navigation' => 'Información legal',
-    'description' => 'Directorio colaborativo de lugares para viajar en autocaravana, camper y van por el sur de Chile.',
+    'description' => 'Guía colaborativa para viajeros de autocaravana. Mapa interactivo con listado de estacionamientos y servicios.',
 ];
