@@ -31,6 +31,7 @@ Route::post('/theme', ThemeController::class)->name('theme.update');
 Route::middleware('auth')->group(function () {
     Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:settings')->name('settings.password.update');
+    Route::delete('/settings/account', [SettingsController::class, 'destroy'])->middleware('throttle:settings')->name('settings.account.destroy');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->middleware('throttle:settings')->name('settings.profile.update');
 });
 

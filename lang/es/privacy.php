@@ -22,7 +22,7 @@ return [
         'retention' => [
             'heading' => 'Cuánto tiempo los guardamos',
             'paragraphs' => [
-                'Guardamos tus datos mientras tu cuenta exista. Si quieres cerrarla, escríbenos y la borramos.',
+                'Guardamos tus datos mientras tu cuenta exista. Si quieres cerrarla, puedes borrarla tú mismo en Ajustes.',
                 'Los lugares que propusiste no se borran con ella: quedan publicados sin dueño, es decir, sin ninguna cuenta asociada, a no ser que nos pidas retirarlos.',
             ],
         ],
@@ -59,7 +59,7 @@ return [
         'rights' => [
             'heading' => 'Tus derechos',
             'paragraphs' => [
-                'Puedes pedirnos acceder a tus datos, rectificarlos si están equivocados o eliminarlos. Tu nombre, tu correo y tu contraseña los puedes cambiar tú mismo en Ajustes. Para lo demás todavía no hay un botón en tu cuenta: escribe a {email} desde el correo con el que te registraste y te respondemos lo antes posible.',
+                'Puedes pedirnos acceder a tus datos, rectificarlos si están equivocados o eliminarlos. Tu nombre, tu correo y tu contraseña los puedes cambiar tú mismo en Ajustes, y allí también puedes borrar tu cuenta con tu contraseña: se borra al momento y no se puede deshacer. Para lo demás, escribe a {email} desde el correo con el que te registraste y te respondemos lo antes posible.',
                 'Si crees que no tratamos bien tus datos, puedes reclamar ante la autoridad de protección de datos de Chile.',
             ],
         ],

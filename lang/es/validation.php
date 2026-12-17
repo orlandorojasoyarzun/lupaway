@@ -176,6 +176,8 @@ return [
         'new_password' => 'contraseña nueva',
         'new_password_confirmation' => 'repetición de la contraseña nueva',
         'password' => 'contraseña',
+        'delete_password' => 'contraseña actual',
+        'confirm_deletion' => 'confirmación de que se borra la cuenta',
         'password_confirmation' => 'confirmación de la contraseña',
     ],
 ];

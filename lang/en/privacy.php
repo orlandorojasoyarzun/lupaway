@@ -22,7 +22,7 @@ return [
         'retention' => [
             'heading' => 'How long we keep it',
             'paragraphs' => [
-                'We keep your data while your account exists. If you want to close it, write to us and we will delete it.',
+                'We keep your data while your account exists. If you want to close it, you can delete it yourself in Settings.',
                 'The places you proposed are not deleted with it: they stay published without an owner, that is, without any account attached, unless you ask us to remove them.',
             ],
         ],
@@ -59,7 +59,7 @@ return [
         'rights' => [
             'heading' => 'Your rights',
             'paragraphs' => [
-                'You can ask us for access to your data, to have it rectified if it is wrong, or to have it deleted. You can change your name, your email and your password yourself in Settings. For the rest there is no button in your account yet: write to {email} from the email you registered with and we will answer as soon as we can.',
+                'You can ask us for access to your data, to have it rectified if it is wrong, or to have it deleted. You can change your name, your email and your password yourself in Settings, and there you can also delete your account with your password: it is deleted at once and this can not be undone. For the rest, write to {email} from the email you registered with and we will answer as soon as we can.',
                 'If you think we do not treat your data properly, you can complain to the data protection authority of Chile.',
             ],
         ],

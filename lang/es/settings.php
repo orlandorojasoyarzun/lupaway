@@ -22,4 +22,13 @@ return [
         'submit' => 'Cambiar contraseña',
         'saved' => 'Cambiamos tu contraseña y cerramos tu sesión en los demás dispositivos.',
     ],
+    'delete' => [
+        'title' => 'Borrar mi cuenta',
+        'warning' => 'Se borra tu cuenta y no se puede deshacer. Los lugares que propusiste no se borran: quedan publicados sin dueño, sin ninguna cuenta asociada.',
+        'current_password' => 'Tu contraseña actual',
+        'confirm' => 'Entiendo que mi cuenta se borrará y que no se puede deshacer',
+        'submit' => 'Borrar mi cuenta',
+        'deleted' => 'Tu cuenta fue borrada.',
+        'last_admin' => 'Eres el único administrador: antes de borrar tu cuenta, da el rol de administrador a otra persona.',
+    ],
 ];

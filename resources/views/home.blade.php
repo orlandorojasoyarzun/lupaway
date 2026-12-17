@@ -1,5 +1,9 @@
 {{-- One screen: the headline, the map with the height that is left and the button, with the same space between them. --}}
 <x-layouts.app fit>
+    @if (session('account_deleted'))
+        <p role="status" class="mb-4 rounded border border-line bg-card px-3 py-3 text-sm font-medium text-accent">{{ __('settings.delete.deleted') }}</p>
+    @endif
+
     <section>
         <h1 class="text-3xl font-semibold text-accent sm:text-4xl">{{ __('home.headline') }}</h1>
         <p class="mt-4 max-w-2xl text-lg text-content-muted">{{ __('home.intro') }}</p>

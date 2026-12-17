@@ -180,7 +180,7 @@ describe('the privacy policy', function () {
             ->and(legalText('/privacy', 'en'))->toMatch('/places[^.]*(without (an )?(owner|author|account)|anonym)/');
     });
 
-    it('says how to see, mend or delete the data: by writing to the contact, because the application has no button for it yet', function () {
+    it('says how to see, mend or delete the data: the account in the settings, the rest by writing to the contact', function () {
         expect(legalText('/privacy', 'es'))->toMatch('/(acceder|acceso)/u')->and(legalText('/privacy', 'es'))->toMatch('/(rectificar|corregir)/u')->and(legalText('/privacy', 'es'))->toMatch('/(eliminar|borrar|suprimir)/u')
             ->and(legalText('/privacy', 'en'))->toMatch('/access/')->and(legalText('/privacy', 'en'))->toMatch('/(rectif|correct)/')->and(legalText('/privacy', 'en'))->toMatch('/(delete|erase)/');
     });

@@ -176,6 +176,8 @@ return [
         'new_password' => 'new password',
         'new_password_confirmation' => 'repetition of the new password',
         'password' => 'password',
+        'delete_password' => 'current password',
+        'confirm_deletion' => 'confirmation that the account is deleted',
         'password_confirmation' => 'password confirmation',
     ],
 ];

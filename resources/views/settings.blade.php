@@ -68,5 +68,33 @@
                 </button>
             </form>
         </section>
+
+        <section class="mt-10 border-t border-line pt-8">
+            <h2 class="text-xl font-semibold text-danger">{{ __('settings.delete.title') }}</h2>
+            <p class="mt-2 text-sm text-content-muted">{{ __('settings.delete.warning') }}</p>
+
+            <form method="POST" action="{{ route('settings.account.destroy') }}" class="mt-4 space-y-5">
+                @csrf
+                @method('DELETE')
+
+                <x-form.error name="account" />
+
+                <x-form.field name="delete_password" type="password" autocomplete="current-password" :label="__('settings.delete.current_password')" />
+
+                <div>
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" id="confirm_deletion" name="confirm_deletion" value="1" required
+                            @if ($errors->has('confirm_deletion')) aria-invalid="true" aria-describedby="confirm_deletion-error" @endif
+                            class="mt-1 size-5 shrink-0 accent-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                        <label for="confirm_deletion" class="text-sm font-medium">{{ __('settings.delete.confirm') }}</label>
+                    </div>
+                    <x-form.error name="confirm_deletion" />
+                </div>
+
+                <button type="submit" class="min-h-11 w-full rounded border border-danger px-4 font-medium text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">
+                    {{ __('settings.delete.submit') }}
+                </button>
+            </form>
+        </section>
     </section>
 </x-layouts.app>
