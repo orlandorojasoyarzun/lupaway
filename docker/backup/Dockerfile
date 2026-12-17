@@ -1,4 +1,4 @@
-# The job of the copy of the database. Railway runs it on a schedule (railway.backup.json): it dumps, uploads and ends.
+# The job of the copy of the database. Railway runs it on a schedule (see docs/railway.md): it dumps, uploads and ends.
 # The Postgres is the one of the server: a pg_dump older than the server refuses to dump it.
 FROM postgres:18-alpine
 

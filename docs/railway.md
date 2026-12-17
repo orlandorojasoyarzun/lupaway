@@ -37,6 +37,22 @@ never in a chat: the key is made on the machine and goes straight to Railway.
 
 The database is linked by reference (`${{...}}`) and not copied, so a password that Railway changes still works.
 
+## What each service is given in Railway itself
+
+There is **no** `railway.json` or `railway.toml` in the repository, on purpose: when a file of that name is in the root,
+Railway builds every service of the repository with it, and the backup job would build the image of the application.
+These settings are written in the service, in the dashboard (or with `railway api`), and not in a file:
+
+| Setting | Service of the application | Service of the backup |
+| --- | --- | --- |
+| Image to build | `Dockerfile` (the default) | `docker/backup/Dockerfile`, with the variable `RAILWAY_DOCKERFILE_PATH` |
+| Healthcheck path (healthcheck) | `/up`, with a timeout of 180 seconds to give the app time to migrate | none |
+| Restart policy (restart) | on failure, 5 times at most | never |
+| Schedule (cron) | none | `0 7 * * *` (once a day, in UTC) |
+
+After a change of the settings, look at the build log of the next deploy and check that it builds the image it should.
+The service of the backup shows the image of the application when it is wrong, and the run ends with `APP_KEY is not set`.
+
 ## After the first deploy
 
 1. Check `/up` and the home page.
@@ -48,12 +64,12 @@ The database is linked by reference (`${{...}}`) and not copied, so a password t
 
 ## The backup of the database
 
-A second service of the same project, a job that runs once a day (`cronSchedule` in `railway.backup.json`), dumps the
+A second service of the same project, a job that runs once a day (see the settings above), dumps the
 database with `pg_dump`, uploads the dump to a bucket that is **not** the one of the photos, and keeps the newest copies.
 A bucket of its own means that keys of the application that leak cannot delete the copies.
 
-Make the service from this repository, with the file `railway.backup.json` as its configuration, in the same region as
-the database. Its variables:
+Make the service from this repository, with `RAILWAY_DOCKERFILE_PATH=docker/backup/Dockerfile` and the settings above, in
+the same region as the database. Its variables:
 
 | Variable | Value |
 | --- | --- |
@@ -64,7 +80,7 @@ the database. Its variables:
 | `AWS_DEFAULT_REGION` | `auto` |
 | `BACKUP_KEEP` | How many copies to keep. Optional, 14 by default. Only a number above zero is accepted |
 
-A job that fails shows as a failed run in Railway and is not repeated until the next day. Look at it from time to time.
+A job that fails shows as a failed run in Railway and is not repeated: its restart policy is never, until the next day. Look at it from time to time.
 
 ### Restoring
 

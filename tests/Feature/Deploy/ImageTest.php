@@ -207,22 +207,16 @@ describe('the web server', function () {
 });
 
 describe('the configuration of Railway', function () {
-    it('is a valid file that builds with the Dockerfile and asks the health route if the app is alive', function () {
-        $config = json_decode(deployFile('railway.json'), true);
+    // Railway builds from the repository and, when a file of this name is in the root, it takes the build from the file over
+    // the settings of the service. The backup job is another service of the same repository, so a file here would make it
+    // build the image of the application. Every setting lives in the service, and docs/railway.md says which.
+    it('has no configuration file in the root, so no service builds with the settings of another', function (string $file) {
+        expect(base_path($file))->not->toBeFile();
+    })->with(['railway.json', 'railway.toml', 'railway.backup.json', 'railway.backup.toml']);
 
-        expect($config)->toBeArray()
-            ->and($config['build']['builder'] ?? null)->toBe('DOCKERFILE')
-            ->and($config['build']['dockerfilePath'] ?? null)->toBe('Dockerfile')
-            ->and($config['deploy']['healthcheckPath'] ?? null)->toBe('/up');
-    });
-
-    it('gives the app time to migrate before the health check gives up, and restarts it when it fails', function () {
-        $deploy = json_decode(deployFile('railway.json'), true)['deploy'] ?? [];
-
-        expect($deploy['healthcheckTimeout'] ?? 0)->toBeGreaterThanOrEqual(120)
-            ->and($deploy['restartPolicyType'] ?? null)->toBe('ON_FAILURE')
-            ->and($deploy['restartPolicyMaxRetries'] ?? 0)->toBeGreaterThan(0);
-    });
+    it('says in the page of Railway what the service of the application is given in Railway: the health route, the time to migrate and the restart', function (string $text) {
+        expect(deployFile('docs/railway.md'))->toContain($text);
+    })->with(['/up', 'healthcheck', 'restart', 'RAILWAY_DOCKERFILE_PATH']);
 
     it('points at a health route that answers', function () {
         test()->get('/up')->assertOk();

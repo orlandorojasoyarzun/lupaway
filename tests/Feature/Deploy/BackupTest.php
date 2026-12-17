@@ -308,27 +308,25 @@ describe('the image of the job', function () {
 });
 
 describe('the configuration of the job in Railway', function () {
-    it('is a valid file that builds the image of the backup and not the one of the application', function () {
-        $config = json_decode(deployFile('railway.backup.json'), true);
+    // The settings are in the service, not in a file of the repository: see the configuration of Railway in ImageTest.
+    it('is told in the page of Railway: the image of the backup, the schedule once a day and no restart', function (string $text) {
+        expect(deployFile('docs/railway.md'))->toContain($text);
+    })->with(['docker/backup/Dockerfile', 'RAILWAY_DOCKERFILE_PATH', 'cron', '0 7 * * *']);
 
-        expect($config)->toBeArray()
-            ->and($config['build']['builder'] ?? null)->toBe('DOCKERFILE')
-            ->and($config['build']['dockerfilePath'] ?? null)->toBe('docker/backup/Dockerfile');
+    it('does not send to a file that does not exist, in the page or in the image', function () {
+        expect(deployFile('docs/railway.md'))->not->toContain('railway.backup.json')
+            ->and(deployFile('docker/backup/Dockerfile'))->not->toContain('railway.backup.json');
     });
 
-    it('runs once a day, at a quiet hour, and not again if it fails: a failed copy is seen, not repeated all day', function () {
-        $deploy = json_decode(deployFile('railway.backup.json'), true)['deploy'] ?? [];
-
-        expect($deploy['cronSchedule'] ?? '')->toMatch('/^\d{1,2} \d{1,2} \* \* \*$/')
-            ->and($deploy['restartPolicyType'] ?? null)->toBe('NEVER')
-            ->and($deploy)->not->toHaveKey('healthcheckPath');
+    it('is told that the job does not repeat when it fails', function () {
+        expect(deployFile('docs/railway.md'))->toMatch('/restart[^\n]*never|never[^\n]*restart/i');
     });
 });
 
 describe('the pages that tell how to use it', function () {
     it('lists, in the page of Railway, what the job needs and how to restore a copy', function (string $text) {
         expect(deployFile('docs/railway.md'))->toContain($text);
-    })->with(['BACKUP_BUCKET', 'BACKUP_KEEP', 'railway.backup.json', 'restore.sh', 'RESTORE_DATABASE_URL', 'AWS_ENDPOINT_URL']);
+    })->with(['BACKUP_BUCKET', 'BACKUP_KEEP', 'restore.sh', 'RESTORE_DATABASE_URL', 'AWS_ENDPOINT_URL']);
 
     it('says that a copy that was never restored is not known to work, and that it is rehearsed', function () {
         expect(deployFile('docs/railway.md'))->toMatch('/rehears/i');
