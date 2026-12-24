@@ -33,7 +33,10 @@ never in a chat: the key is made on the machine and goes straight to Railway.
 | `AWS_BUCKET` | The name that the bucket shows, which is not the one the project gave it |
 | `AWS_ENDPOINT` | The endpoint that the bucket shows |
 | `AWS_USE_PATH_STYLE_ENDPOINT` | `false` |
-| `MAIL_MAILER` | `log` until there is a mail provider (nobody receives the emails of verification and of a new password) |
+| `MAIL_MAILER` | `resend` |
+| `RESEND_API_KEY` | The key made in resend.com, pasted straight in Railway and never in a chat or in a file |
+| `MAIL_FROM_ADDRESS` | `contacto@lupaway.net`, an address of the domain that Resend verified |
+| `MAIL_FROM_NAME` | `LupaWay` |
 
 The database is linked by reference (`${{...}}`) and not copied, so a password that Railway changes still works.
 
@@ -59,8 +62,29 @@ The service of the backup shows the image of the application when it is wrong, a
 2. Make the first administrator, in the shell of the service: `php artisan lupaway:create-admin`.
 3. Make a backup of the database on a schedule, and keep it out of the service itself (for example in the bucket). A copy
    that lives next to the data is lost with it.
-4. Choose a mail provider, set its variables and `MAIL_MAILER`, and publish its SPF and DKIM records before opening the
-   registration to other people.
+4. Check the mail (see the next section) before opening the registration to other people: register with an address of
+   your own and see that the email to verify it arrives, and then the welcome.
+
+## The mail
+
+The emails go out through Resend (`MAIL_MAILER=resend`), from `contacto@lupaway.net`: the one to verify the address, the
+one of a new password and the welcome, which goes once, when the address is verified. The mail that comes **in** to
+`contacto@` is not Resend's: it is forwarded to a personal inbox by ImprovMX (free), so "Enable receiving" stays off in
+Resend, because it would ask for a second MX record in the root of the domain.
+
+The records of the domain, in the DNS zone of DonDominio (the host is written without `.lupaway.net`):
+
+| Type | Host | What for |
+| --- | --- | --- |
+| MX | (the root), priorities 10 and 20 | `mx1.improvmx.com` and `mx2.improvmx.com`, from ImprovMX: the mail that comes in |
+| TXT | (the root) | `v=spf1 include:spf.improvmx.com ~all`, the only SPF of the root |
+| TXT | `resend._domainkey` | DKIM, the value that Resend shows |
+| CNAME | `rsend` | The value that Resend shows (SPF and bounces) |
+| CNAME | `send` | The value that Resend shows (SPF and bounces) |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` |
+
+The values of Resend are copied with its button and not typed. If a send fails, look first at the logs of Resend, and at
+the state of the domain there: it must say Verified.
 
 ## The backup of the database
 
