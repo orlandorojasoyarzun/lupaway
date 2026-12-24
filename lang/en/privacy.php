@@ -13,7 +13,7 @@ return [
         'data' => [
             'heading' => 'What data we keep and what for',
             'paragraphs' => [
-                'When you create an account we keep your name, your email and your password, plus the language and the theme you chose. We use them so you can log in, so we can send you the confirmation and password-change emails, and to show your name in your account.',
+                'When you create an account we keep your name, your email and your password, plus the language and the theme you chose. We use them so you can log in, so we can send you the confirmation, welcome and password-change emails, and to show your name in your account.',
                 'Your password is never stored as you typed it: it is hashed, and nobody, not even whoever runs the site, can read it.',
                 'When you propose a place we keep its name, its description, its type, its location on the map and the photo, if you upload one, together with the account that proposed it. A place is shown to others only once it is approved, and the public page of a place does not show who proposed it.',
                 'The photos you upload are rewritten: they are made smaller if they are big and saved again as WebP, so everything the phone wrote in them, such as the EXIF data and where the picture was taken, is lost.',
@@ -46,7 +46,7 @@ return [
             'paragraphs' => [
                 'Map: to draw the map your browser asks OpenStreetMap for the map tiles, and OpenStreetMap sees your IP address and the area you look at, and nothing else from LupaWay. OpenStreetMap has its own privacy policy.',
                 'Hosting: the application, the database and the photos are on Railway, in data centres in the United States. So your data is processed outside Chile.',
-                'Email: the confirmation and password-change emails are sent by Resend, which receives your email and the content of the message.',
+                'Email: the confirmation, welcome and password-change emails are sent by Resend, which receives your email and the content of the message.',
                 'Your data is not sold or given to anyone else.',
             ],
         ],

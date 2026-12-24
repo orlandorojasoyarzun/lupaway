@@ -13,7 +13,7 @@ return [
         'data' => [
             'heading' => 'Qué datos guardamos y para qué',
             'paragraphs' => [
-                'Cuando creas una cuenta guardamos tu nombre, tu correo electrónico y tu contraseña, además del idioma y del tema que elegiste. Los usamos para que puedas entrar, para enviarte los correos de confirmación y de cambio de contraseña, y para mostrar tu nombre en tu cuenta.',
+                'Cuando creas una cuenta guardamos tu nombre, tu correo electrónico y tu contraseña, además del idioma y del tema que elegiste. Los usamos para que puedas entrar, para enviarte los correos de confirmación, de bienvenida y de cambio de contraseña, y para mostrar tu nombre en tu cuenta.',
                 'Tu contraseña nunca se guarda tal como la escribes: se guarda cifrada, y nadie, ni quien administra el sitio, puede leerla.',
                 'Cuando propones un lugar guardamos su nombre, su descripción, su tipo, su ubicación en el mapa y la foto, si subes una, junto con la cuenta que lo propuso. Un lugar solo se muestra a los demás cuando se aprueba, y la página pública del lugar no muestra quién lo propuso.',
                 'Las fotos se reescriben al subirlas: se reducen si son grandes y se guardan de nuevo como WebP, así que se pierde todo lo que el teléfono escribió en ellas, como los datos EXIF y el sitio donde se tomó la foto.',
@@ -46,7 +46,7 @@ return [
             'paragraphs' => [
                 'Mapa: para dibujar el mapa, tu navegador pide los mosaicos a OpenStreetMap, que ve tu dirección IP y la zona que miras, y nada más de LupaWay. OpenStreetMap tiene su propia política de privacidad.',
                 'Alojamiento: la aplicación, la base de datos y las fotos están en Railway, en centros de datos de Estados Unidos. Por eso tus datos se tratan fuera de Chile.',
-                'Correo: los correos de confirmación y de cambio de contraseña los envía Resend, que recibe tu correo electrónico y el contenido del mensaje.',
+                'Correo: los correos de confirmación, de bienvenida y de cambio de contraseña los envía Resend, que recibe tu correo electrónico y el contenido del mensaje.',
                 'Tus datos no se venden ni se ceden a nadie más.',
             ],
         ],

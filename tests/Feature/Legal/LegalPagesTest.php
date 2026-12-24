@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Middleware\SetLocale;
 use App\Enums\Theme;
+use App\Http\Middleware\SetLocale;
 
 /**
  * The privacy policy and the terms of use. They say what the application really does, so the tests tie each promise to a fact
@@ -37,8 +37,8 @@ describe('the pages', function () {
     });
 
     it('say when they were last changed, so a person can tell if they changed since they read them', function (string $path) {
-        expect(legalText($path, 'es'))->toContain('16 de diciembre de 2026')
-            ->and(legalText($path, 'en'))->toContain('16 December 2026');
+        expect(legalText($path, 'es'))->toContain('24 de diciembre de 2026')
+            ->and(legalText($path, 'en'))->toContain('24 December 2026');
     })->with(['/privacy', '/terms']);
 
     it('have the same sections in both languages, none of them empty', function (string $file) {
@@ -114,7 +114,7 @@ describe('the privacy policy', function () {
     it('has a contact by default, so a page is never published without one', function () {
         expect(config('legal.email'))->toBe('contacto@lupaway.net')
             ->and(config('legal.controller'))->not->toBe('')
-            ->and(config('legal.updated'))->toBe('2026-12-16');
+            ->and(config('legal.updated'))->toBe('2026-12-24');
     });
 
     it('names each piece of data that is kept about a person, and what for', function (string $language, array $words) {
@@ -169,6 +169,11 @@ describe('the privacy policy', function () {
         ['es', ['OpenStreetMap', 'Railway', 'Resend', 'Estados Unidos', 'dirección IP']],
         ['en', ['OpenStreetMap', 'Railway', 'Resend', 'United States', 'IP address']],
     ]);
+
+    it('says that the welcome email goes out too, through the same service', function () {
+        expect(legalText('/privacy', 'es'))->toMatch('/Resend[^.]*/u')->and(legalText('/privacy', 'es'))->toMatch('/bienvenida/u')
+            ->and(legalText('/privacy', 'en'))->toMatch('/welcome/');
+    });
 
     it('says that the addresses are in the sessions and in the logs of the server, and that nothing is sold', function () {
         expect(legalText('/privacy', 'es'))->toMatch('/registros/u')->and(legalText('/privacy', 'es'))->toMatch('/no (vendemos|se venden)/u')

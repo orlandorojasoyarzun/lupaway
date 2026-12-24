@@ -17,6 +17,6 @@ return [
 
     'email' => env('LEGAL_EMAIL') ?: 'contacto@lupaway.net',
 
-    'updated' => '2026-12-16',
+    'updated' => '2026-12-24',
 
 ];
