@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PlaceStatus;
+use App\Events\PlaceChanged;
+use App\Events\PlaceProposed;
 use App\Http\Requests\StorePlaceRequest;
 use App\Http\Requests\UpdatePlaceRequest;
 use App\Models\Place;
@@ -29,17 +31,22 @@ class PlaceController extends Controller
         $path = $request->hasFile('photo') ? $photos->store($request->file('photo')) : null;
 
         try {
-            DB::transaction(function () use ($request, $data, $path) {
+            $place = DB::transaction(function () use ($request, $data, $path) {
                 $place = $request->user()->places()->make(Arr::except($data, ['photo', 'remove_photo']))->forceFill(['photo_path' => $path]);
                 $place->save();
 
                 $place->services()->sync(Service::whereIn('slug', $data['services'] ?? [])->pluck('id'));
+
+                return $place;
             });
         } catch (Throwable $error) {
             $photos->delete($path);
 
             throw $error;
         }
+
+        // The moderators are told once the place is saved, never before: a refused proposal tells nobody anything.
+        PlaceProposed::dispatch($place);
 
         return redirect()->route('places.mine')->with('place_submitted', true);
     }
@@ -60,7 +67,8 @@ class PlaceController extends Controller
     {
         $place = $request->ownedPlace();
         $data = $request->validated();
-        $backToReview = $place->status !== PlaceStatus::Pending;
+        $before = $place->status;
+        $backToReview = $before !== PlaceStatus::Pending;
 
         // A new photo wins over asking to remove the old one. The old file goes only once the change is saved.
         $old = $place->photo_path;
@@ -79,6 +87,11 @@ class PlaceController extends Controller
 
         if ($old !== $kept) {
             $photos->delete($old);
+        }
+
+        // A place that already waited was announced when it came; one that was decided is back in the queue unseen.
+        if ($backToReview) {
+            PlaceChanged::dispatch($place, $before);
         }
 
         return redirect()->route('places.mine')->with('place_updated', $backToReview ? 'review' : 'saved');

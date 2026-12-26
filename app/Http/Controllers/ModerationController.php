@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PlaceStatus;
+use App\Enums\RejectionReason;
+use App\Events\PlaceApproved;
+use App\Events\PlaceRejected;
 use App\Http\Requests\RejectPlaceRequest;
 use App\Models\Place;
 use Illuminate\Contracts\View\View;
@@ -70,9 +73,13 @@ class ModerationController extends Controller
             'rejection_comment' => null,
         ]);
 
-        return $decided
-            ? redirect()->route('moderation.index')->with('moderation_approved', $place->name)
-            : $this->alreadyDecided($place);
+        if (! $decided) {
+            return $this->alreadyDecided($place);
+        }
+
+        PlaceApproved::dispatch($place);
+
+        return redirect()->route('moderation.index')->with('moderation_approved', $place->name);
     }
 
     public function reject(RejectPlaceRequest $request, Place $place): RedirectResponse
@@ -83,9 +90,13 @@ class ModerationController extends Controller
             'rejection_comment' => $request->validated('comment'),
         ]);
 
-        return $decided
-            ? redirect()->route('moderation.index')->with('moderation_rejected', $place->name)
-            : $this->alreadyDecided($place);
+        if (! $decided) {
+            return $this->alreadyDecided($place);
+        }
+
+        PlaceRejected::dispatch($place, RejectionReason::from($request->validated('reason')), $request->validated('comment'));
+
+        return redirect()->route('moderation.index')->with('moderation_rejected', $place->name);
     }
 
     /**
