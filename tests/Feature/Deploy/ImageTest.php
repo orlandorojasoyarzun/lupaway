@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\Yaml\Yaml;
+
 /**
  * The image that Railway builds from the repository: what goes into it, what stays out, and how it starts. It is read as
  * text, like the stylesheet, so a change that breaks a promise here is seen in the tests and not in a failed deploy.
@@ -155,9 +157,28 @@ describe('the start script', function () {
             ->and($position('exec '))->toBeGreaterThan($position('php artisan view:cache'));
     });
 
-    it('never wipes, seeds or makes up a key in production', function (string $command) {
+    it('never wipes or makes up a key in production', function (string $command) {
         expect(deployFile('docker/start.sh'))->not->toContain($command);
-    })->with(['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'db:wipe', 'db:seed', 'key:generate']);
+    })->with(['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'db:wipe', 'key:generate']);
+
+    it('loads the catalog of services on every start, after migrating and before serving, so the form never shows an empty list', function () {
+        $script = deployFile('docker/start.sh');
+        $seed = strpos($script, 'php artisan db:seed --class=ServiceSeeder --force');
+
+        expect($seed)->not->toBeFalse()
+            ->and($seed)->toBeGreaterThan(strpos($script, 'php artisan migrate --force'))
+            ->and($seed)->toBeLessThan(strpos($script, 'exec '));
+    });
+
+    it('seeds nothing but the services: the main seeder is never run there', function () {
+        // Every db:seed in the script must name the service seeder, so nothing else can ever be loaded on a real server.
+        preg_match_all('/db:seed\b[^\n]*/', deployFile('docker/start.sh'), $runs);
+
+        expect($runs[0])->not->toBeEmpty();
+        foreach ($runs[0] as $run) {
+            expect($run)->toContain('--class=ServiceSeeder');
+        }
+    });
 
     it('hands the process to the server with exec, so the stop signal of Railway reaches it', function () {
         expect(deployFile('docker/start.sh'))->toMatch('/^exec\s+frankenphp\b/m');
@@ -227,7 +248,7 @@ describe('the continuous integration', function () {
     // Docker Hub refuses the anonymous pulls from the shared addresses of GitHub, so the images are pulled with an account.
     // The user name and the token are secrets of the repository, and never written in the file.
     it('pulls the image of the database with an account of Docker Hub, so the tests do not depend on the anonymous limit', function () {
-        $ci = Symfony\Component\Yaml\Yaml::parse(deployFile('.github/workflows/ci.yml'));
+        $ci = Yaml::parse(deployFile('.github/workflows/ci.yml'));
         $credentials = $ci['jobs']['tests']['services']['pgsql']['credentials'] ?? [];
 
         expect($credentials['username'] ?? '')->toBe('${{ secrets.DOCKERHUB_USERNAME }}')
@@ -235,7 +256,7 @@ describe('the continuous integration', function () {
     });
 
     it('logs in to Docker Hub before it builds the images, with a version of the action and the secrets of the repository', function () {
-        $ci = Symfony\Component\Yaml\Yaml::parse(deployFile('.github/workflows/ci.yml'));
+        $ci = Yaml::parse(deployFile('.github/workflows/ci.yml'));
         $steps = $ci['jobs']['image']['steps'] ?? [];
         $login = collect($steps)->search(fn ($step) => str_starts_with($step['uses'] ?? '', 'docker/login-action@'));
         $build = collect($steps)->search(fn ($step) => str_contains($step['run'] ?? '', 'docker build'));
@@ -250,7 +271,6 @@ describe('the continuous integration', function () {
     it('never writes a password or a token in the file', function () {
         expect(deployFile('.github/workflows/ci.yml'))->not->toMatch('/^\s*(password|token):\s*(?!\$\{\{ secrets\.)\S+/mi');
     });
-
 
     it('builds the image, so a Dockerfile that does not build is seen before Railway tries', function () {
         $ci = deployFile('.github/workflows/ci.yml');

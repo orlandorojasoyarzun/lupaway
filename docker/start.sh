@@ -19,6 +19,10 @@ esac
 # If a migration fails the container stops here, the deploy fails and Railway keeps the version that was running.
 php artisan migrate --force
 
+# The catalog of services (water, electricity...) lives in the seeder. It only adds what is missing, so it is safe on every start,
+# and it is the only seeder that runs here: a form without services is useless, and no other data is ever loaded on a real server.
+php artisan db:seed --class=ServiceSeeder --force
+
 # The settings are cached here and not when the image is built, because the environment of Railway is only here.
 php artisan config:cache
 php artisan route:cache
