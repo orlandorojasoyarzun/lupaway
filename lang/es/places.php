@@ -42,6 +42,12 @@ return [
         'description' => 'Descripción',
         'location' => 'Ubicación',
         'see_on_map' => 'Ver en el mapa',
+        'directions' => [
+            'title' => 'Cómo llegar',
+            'copy' => 'Copiar coordenadas',
+            'copied' => 'Coordenadas copiadas.',
+            'failed' => 'No pudimos copiarlas. Selecciónalas en la página.',
+        ],
         'not_public' => 'Este lugar todavía no es público. Solo lo ven quien lo propuso y quienes moderan.',
     ],
     'edit' => [

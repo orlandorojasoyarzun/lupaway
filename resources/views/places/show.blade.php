@@ -45,5 +45,24 @@
                     class="ml-2 rounded text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-accent">{{ __('places.show.see_on_map') }}</a>
             </p>
         </section>
+
+        {{-- Plain links to the apps of the phone, with no key and no script: each one opens the app that knows how to answer. --}}
+        @php($at = $place->latitude.','.$place->longitude)
+        @php($directions = ['Google Maps' => 'https://www.google.com/maps/dir/?api=1&destination='.$at, 'Apple Maps' => 'https://maps.apple.com/?daddr='.$at.'&q='.rawurlencode($place->name), 'Waze' => 'https://waze.com/ul?ll='.$at.'&navigate=yes'])
+        @php($button = 'inline-flex items-center rounded border border-line bg-card px-4 py-2 text-sm font-medium text-accent hover:border-accent focus-visible:outline-2 focus-visible:outline-accent')
+        <section id="directions" class="mt-6">
+            <h2 class="text-lg font-semibold">{{ __('places.show.directions.title') }}</h2>
+            <div class="mt-3 flex flex-wrap gap-3">
+                @foreach ($directions as $app => $href)
+                    <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" class="{{ $button }}">{{ $app }}</a>
+                @endforeach
+                {{-- Hidden until the script shows it: without JavaScript, or a clipboard, a button that does nothing is not shown. --}}
+                <button type="button" id="copy-coordinates" hidden class="{{ $button }}"
+                    data-coordinates="{{ $place->latitude }}, {{ $place->longitude }}"
+                    data-copied="{{ __('places.show.directions.copied') }}"
+                    data-failed="{{ __('places.show.directions.failed') }}">{{ __('places.show.directions.copy') }}</button>
+            </div>
+            <p id="copy-status" role="status" class="mt-2 text-sm text-content-muted"></p>
+        </section>
     </article>
 </x-layouts.app>

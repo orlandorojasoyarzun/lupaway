@@ -42,6 +42,12 @@ return [
         'description' => 'Description',
         'location' => 'Location',
         'see_on_map' => 'See on the map',
+        'directions' => [
+            'title' => 'Get directions',
+            'copy' => 'Copy coordinates',
+            'copied' => 'Coordinates copied.',
+            'failed' => 'Could not copy them. Select them on the page.',
+        ],
         'not_public' => 'This place is not public yet. Only who proposed it and the moderators see it.',
     ],
     'edit' => [

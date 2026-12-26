@@ -45,6 +45,7 @@ return [
             'heading' => 'Servicios que intervienen',
             'paragraphs' => [
                 'Mapa: para dibujar el mapa, tu navegador pide los mosaicos a OpenStreetMap, que ve tu dirección IP y la zona que miras, y nada más de LupaWay. OpenStreetMap tiene su propia política de privacidad.',
+                'Cómo llegar: los botones de la página de un lugar abren Google Maps, Apple Maps o Waze en otra pestaña, solo cuando tú los pulsas. Esa empresa recibe las coordenadas del lugar y tu dirección IP, y tiene su propia política de privacidad.',
                 'Alojamiento: la aplicación, la base de datos y las fotos están en Railway, en centros de datos de Estados Unidos. Por eso tus datos se tratan fuera de Chile.',
                 'Correo: los correos de confirmación, de bienvenida, de aviso sobre tus lugares y de cambio de contraseña los envía Resend, que recibe tu correo electrónico y el contenido del mensaje.',
                 'Tus datos no se venden ni se ceden a nadie más.',

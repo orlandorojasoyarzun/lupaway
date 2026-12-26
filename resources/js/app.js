@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { setUpCopy } from './copy-coordinates.js';
 import { setUpFilePicker } from './file-picker.js';
 import { setUpLocate } from './locate.js';
 import { setUpMap } from './map.js';
@@ -85,6 +86,18 @@ if (placesMap) {
             icons: placeIcons,
             messages: { error: placesMap.dataset.error, truncated: placesMap.dataset.truncated, empty: placesMap.dataset.empty, view: placesMap.dataset.view, noTypes: placesMap.dataset.noTypes },
         },
+    });
+}
+
+const copyCoordinates = document.getElementById('copy-coordinates');
+
+if (copyCoordinates) {
+    setUpCopy({
+        button: copyCoordinates,
+        status: document.getElementById('copy-status'),
+        clipboard: navigator.clipboard,
+        text: copyCoordinates.dataset.coordinates,
+        messages: { copied: copyCoordinates.dataset.copied, failed: copyCoordinates.dataset.failed },
     });
 }
 

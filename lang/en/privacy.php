@@ -45,6 +45,7 @@ return [
             'heading' => 'Services involved',
             'paragraphs' => [
                 'Map: to draw the map your browser asks OpenStreetMap for the map tiles, and OpenStreetMap sees your IP address and the area you look at, and nothing else from LupaWay. OpenStreetMap has its own privacy policy.',
+                'Directions: the buttons on the page of a place open Google Maps, Apple Maps or Waze in another tab, only when you press them. That company receives the coordinates of the place and your IP address, and has its own privacy policy.',
                 'Hosting: the application, the database and the photos are on Railway, in data centres in the United States. So your data is processed outside Chile.',
                 'Email: the confirmation, welcome, place and password-change emails are sent by Resend, which receives your email and the content of the message.',
                 'Your data is not sold or given to anyone else.',
